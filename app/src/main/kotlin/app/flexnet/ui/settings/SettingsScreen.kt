@@ -80,8 +80,8 @@ fun SettingsScreen(navigate: (String) -> Unit) {
     val data by graph.profiles.data.collectAsState()
     var editKey by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
-val ctx = androidx.compose.ui.platform.LocalContext.current
-androidx.compose.runtime.LaunchedEffect(Unit) { AppLang.init(ctx) }
+
+
 
     SettingsPage("Settings") {
         SettingHeader("Profile")
@@ -96,7 +96,7 @@ androidx.compose.runtime.LaunchedEffect(Unit) { AppLang.init(ctx) }
         SettingLink("Switch or manage profiles", null, Icons.Filled.SwitchAccount) { navigate(Routes.PROFILES) }
 
         SettingHeader("Extensions")
-       SettingChoice(t("Ngôn ngữ", "Language"), listOf("vi", "en"), AppLang.code, { if (it == "vi") "Tiếng Việt" else "English" }) { AppLang.set(ctx, it) }
+
 
         SettingLink(
             "CloudStream extensions",
@@ -219,6 +219,7 @@ fun PlaybackSettingsScreen() {
     }
 }
 
-val Languages = listOf("", "vi", "en", "zh", "ko", "ja", "th", "fr", "de", "es", "ru")
+val Languages = listOf("", "en", "hi", "ur", "ja", "ko", "es", "fr", "de", "it", "pt", "ar", "tr", "ta", "te", "zh", "ru")
+
 fun languageName(code: String, empty: String): String =
-    if (code.isEmpty()) empty else if (code == "vi") t("Tiếng Việt", "Vietnamese") else java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH)
+    if (code.isEmpty()) empty else java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH).ifEmpty { code }
