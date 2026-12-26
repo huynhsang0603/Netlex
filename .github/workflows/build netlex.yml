@@ -27,7 +27,12 @@ jobs:
       - name: Build APK FlexNet
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleRelease -x lint --stacktrace
+          ./gradlew --no-daemon :app:assembleDebug -x lint > build.log 2>&1 || {
+            echo "========== CHI TIET LOI BUILD =========="
+            grep -E "e: file://|FAILURE:|What went wrong:|Execution failed|Caused by:" -A 5 build.log | tail -n 40
+            exit 1
+          }
+
 
       - name: Tải về file APK
         uses: actions/upload-artifact@v4
