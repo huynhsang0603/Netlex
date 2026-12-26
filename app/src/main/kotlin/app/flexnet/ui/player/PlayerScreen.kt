@@ -127,6 +127,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+
 
 private enum class Menu { SUBTITLES, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
 
@@ -346,6 +350,29 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
         val resumeAt = if (streamIndex > 0 && player.currentPosition > 0) player.currentPosition else {
             graph.profiles.history(d.item)?.takeIf { it.episodeId == episode?.id && !it.finished && !it.upNext }?.positionMs ?: 0L
         }
+                val dataSourceFactory = DefaultDataSource.Factory(context, http)
+        val hlsExtractor = DefaultHlsExtractorFactory(
+            DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+                DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS,
+            true
+        )
+
+        val isHls = mime == MimeTypes.APPLICATION_M3U8 || s.url.contains(".m3u8", ignoreCase = true)
+        val mediaSource = if (isHls) {
+            HlsMediaSource.Factory(dataSourceFactory)
+                .setExtractorFactory(hlsExtractor)
+                .setAllowChunklessPreparation(false)
+                .createMediaSource(item)
+        } else {
+            DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(item)
+        }
+
+        withContext(Dispatchers.Main.immediate) {
+            player.setMediaSource(mediaSource, resumeAt)
+            player.prepare()
+            player.playWhenReady = true
+        }
+
         // ExoPlayer must only be touched on the main thread.
         withContext(Dispatchers.Main.immediate) {
             player.setMediaSource(factory.createMediaSource(item), resumeAt)
@@ -388,9 +415,28 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
                     }
                 }
             }
+                      
+             private var retryCount = 0
+
+            override fun onIsPlayingChanged(playing: Boolean) {
+                isPlaying = playing
+                if (playing) retryCount = 0
+            }
             override fun onPlayerError(e: PlaybackException) {
+                val isMalformed = e.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED ||
+                    e.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ||
+                    e.errorCode == 3001
+
+                if (isMalformed && player.currentPosition > 0L) {
+                    error = null
+                    player.seekTo(player.currentPosition + 2000L)
+                    player.prepare()
+                    player.play()
+                    return
+                }
                 error = if (streamIndex < streams.lastIndex) "${e.errorCodeName}. Try another source." else e.errorCodeName
             }
+
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) { tracksTick++ }
         }
         player.addListener(listener)
