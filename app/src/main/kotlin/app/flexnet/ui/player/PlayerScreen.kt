@@ -381,8 +381,7 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
         }
 
        
-        loadedEpisodeId = episode?.id ?: ""
-    }
+        
 
             // ExoPlayer must only be touched on the main thread.
         withContext(Dispatchers.Main.immediate) {
@@ -391,6 +390,9 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
             player.playWhenReady = true
         }
 
+loadedEpisodeId = episode?.id ?: ""
+    }
+        
     // Skip segments, once the duration is known.
     val durationKnown = duration > 0
     val mediaReady = loadedEpisodeId != null && loadedEpisodeId == (episode?.id ?: "")
