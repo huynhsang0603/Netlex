@@ -131,8 +131,7 @@ import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.MergingMediaSource
 import androidx.media3.exoplayer.source.SingleSampleMediaSource
-import androidx.media3.exoplayer.source.MergingMediaSource
-import androidx.media3.exoplayer.source.SingleSampleMediaSource
+
 
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 
@@ -384,6 +383,13 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
        
         loadedEpisodeId = episode?.id ?: ""
     }
+
+            // ExoPlayer must only be touched on the main thread.
+        withContext(Dispatchers.Main.immediate) {
+            player.setMediaSource(mediaSource, resumeAt)
+            player.prepare()
+            player.playWhenReady = true
+        }
 
     // Skip segments, once the duration is known.
     val durationKnown = duration > 0
