@@ -8,4 +8,5 @@ object AppLang {
     fun init(ctx: Context) { code = ctx.getSharedPreferences("lang_pref", 0).getString("c", "vi") ?: "vi" }
     fun set(ctx: Context, c: String) { code = c; ctx.getSharedPreferences("lang_pref", 0).edit().putString("c", c).apply() }
 }
-fun t(vi: String, en: String) = if (AppLang.code == "vi") vi else en
+fun t(en: String): String = if (AppLang.code == "vi") viMap[en] ?: en else en
+
