@@ -323,7 +323,7 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
             .setUserAgent(s.headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value
                 ?: "Mozilla/5.0 (Linux; Android 14) FlexNet/1.0")
             .setDefaultRequestProperties(s.headers.filterKeys { !it.equals("User-Agent", true) })
-        val factory = DefaultMediaSourceFactory(DefaultDataSource.Factory(context, http))
+       
         val mime = when (s.type) {
             StreamType.HLS -> MimeTypes.APPLICATION_M3U8
             StreamType.DASH -> MimeTypes.APPLICATION_MPD
@@ -373,12 +373,7 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
             player.playWhenReady = true
         }
 
-        // ExoPlayer must only be touched on the main thread.
-        withContext(Dispatchers.Main.immediate) {
-            player.setMediaSource(factory.createMediaSource(item), resumeAt)
-            player.prepare()
-            player.playWhenReady = true
-        }
+       
         loadedEpisodeId = episode?.id ?: ""
     }
 
@@ -397,7 +392,7 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
     val latestSettings by rememberUpdatedState(settings)
     DisposableEffect(player) {
         val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(playing: Boolean) { isPlaying = playing }
+            
             override fun onPlaybackStateChanged(state: Int) {
                 buffering = state == Player.STATE_BUFFERING
                 if (state == Player.STATE_ENDED) {
@@ -427,13 +422,16 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
                     e.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ||
                     e.errorCode == 3001
 
-                if (isMalformed && player.currentPosition > 0L) {
-                    error = null
-                    player.seekTo(player.currentPosition + 2000L)
-                    player.prepare()
-                    player.play()
-                    return
-                }
+                if (isMalformed && retryCount < 4) {
+    retryCount++
+    error = null
+    player.seekTo(player.currentPosition + 2500L)
+    player.prepare()
+    player.play()
+    return
+}
+retryCount = 0
+
                 error = if (streamIndex < streams.lastIndex) "${e.errorCodeName}. Try another source." else e.errorCodeName
             }
 
