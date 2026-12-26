@@ -129,8 +129,6 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
 import androidx.media3.exoplayer.hls.HlsMediaSource
-import androidx.media3.exoplayer.source.MergingMediaSource
-import androidx.media3.exoplayer.source.SingleSampleMediaSource
 
 
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
@@ -361,25 +359,14 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
             true
         )
 
-                val isHls = mime == MimeTypes.APPLICATION_M3U8 || s.url.contains(".m3u8", ignoreCase = true)
-        val baseSource = if (isHls) {
-            HlsMediaSource.Factory(dataSourceFactory)
-                .setExtractorFactory(hlsExtractor)
-                .setAllowChunklessPreparation(false)
-                .createMediaSource(item)
-        } else {
-            DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(item)
-        }
-
-        val mediaSource = if (isHls && subs.isNotEmpty()) {
-            val subSources = subs.map { sub ->
-                SingleSampleMediaSource.Factory(dataSourceFactory).createMediaSource(sub, C.TIME_UNSET)
-            }
-            MergingMediaSource(baseSource, *subSources.toTypedArray())
-        } else {
-            baseSource
-        }
-
+                       val extractorsFactory = androidx.media3.extractor.DefaultExtractorsFactory()
+            .setTsExtractorFlags(
+                DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
+                    DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS
+            )
+        val mediaSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
+            .createMediaSource(item)
+ 
        
         
 
