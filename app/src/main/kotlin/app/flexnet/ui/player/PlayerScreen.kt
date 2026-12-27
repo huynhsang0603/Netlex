@@ -858,12 +858,25 @@ retryCount = 0
     // ---------- menus ----------
     when (menu) {
         Menu.SUBTITLES -> {
-            val options = listOf(TrackOption("Off", null, -1, player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT))) +
-                trackOptions(player, C.TRACK_TYPE_TEXT)
-            ChoiceDialog("Subtitles", options, options.firstOrNull { it.selected } ?: options.first(), { it.label }, onDismiss = { menu = null }) { o ->
-                player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
-                    if (o.group == null) clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                    else setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
+           
+            //val options = listOf(TrackOption("Off", null, -1, player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT))) +
+                //trackOptions(player, C.TRACK_TYPE_TEXT)
+            //ChoiceDialog("Subtitles", options, options.firstOrNull { it.selected } ?: options.first(), { it.label }, onDismiss = { menu = null }) { o ->
+                //player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
+                   // if (o.group == null) clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                   // else setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
+                   
+val styleItem = TrackOption("⚙ Tùy chỉnh màu & độ trễ", null, -2, false)
+            val offItem = TrackOption("Off", null, -1, player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT))
+            val items = listOf(styleItem, offItem) + trackOptions(player, C.TRACK_TYPE_TEXT)
+            ChoiceDialog("Subtitles", items, items.firstOrNull { it.selected } ?: offItem, { it.label }, onDismiss = { menu = null }) { sel ->
+                if (sel.index == -2) {
+                    menu = null
+                    showSubStyleDialog = true
+                } else {
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
+                        if (sel.group == null) clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                        else setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(sel.group.mediaTrackGroup, sel.index))
                 }.build()
                 menu = null
             }
