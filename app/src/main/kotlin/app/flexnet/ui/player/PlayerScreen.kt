@@ -388,6 +388,9 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
        // val mediaSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
         //    .createMediaSource(item)
     //    Áp dụng độ trễ phụ đề 
+    val baseSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
+            .createMediaSource(item)
+
  val mediaSource = if (subDelayMs != 0L) {
             object : androidx.media3.exoplayer.source.WrappingMediaSource(baseSource) {
                 override fun onChildSourceInfoRefreshed(newTimeline: androidx.media3.common.Timeline) {
@@ -898,7 +901,7 @@ retryCount = 0
         Menu.EPISODES -> Unit // drawn inside the player box as a side panel
         null -> Unit
     }
-}
+
 //Hộp thoại tùy chỉnh giao diện & độ trễ phụ đề
     if (showSubStyleDialog) {
         androidx.compose.material3.AlertDialog(
@@ -929,6 +932,7 @@ retryCount = 0
             confirmButton = { AppButton("Xong", primary = true) { showSubStyleDialog = false; saveSubStyle() } }
         )
     }
+     }
 
 @Composable
 private fun PlayPauseButton(playing: Boolean, modifier: Modifier, onClick: () -> Unit) {
