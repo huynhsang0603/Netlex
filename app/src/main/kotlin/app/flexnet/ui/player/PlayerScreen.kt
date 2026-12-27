@@ -134,9 +134,9 @@ import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import android.graphics.Typeface
 import androidx.media3.ui.CaptionStyleCompat
 
-private enum class Menu { SUBTITLES, SUBTITLE_STYLE, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
 
-//private enum class Menu { SUBTITLES, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
+
+private enum class Menu { SUBTITLES, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
 
 private data class TrackOption(val label: String, val group: androidx.media3.common.Tracks.Group?, val index: Int, val selected: Boolean)
 
@@ -201,6 +201,8 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
     var subColor by remember { mutableIntStateOf(subPrefs.getInt("color", android.graphics.Color.WHITE)) }
     var subBgColor by remember { mutableIntStateOf(subPrefs.getInt("bg", android.graphics.Color.TRANSPARENT)) }
     var subScale by remember { mutableFloatStateOf(subPrefs.getFloat("scale", settings.subtitleScale)) }
+var subEnabled by remember { mutableStateOf(subPrefs.getBoolean("enabled", true)) }
+
     var subDelayMs by remember { mutableLongStateOf(0L) }
     var showSubStyleDialog by remember { mutableStateOf(false) }
 
@@ -209,6 +211,7 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
             .putInt("color", subColor)
             .putInt("bg", subBgColor)
             .putFloat("scale", subScale)
+             .putBoolean("enabled", subEnabled)
             .apply()
     }
 
@@ -863,10 +866,10 @@ retryCount = 0
                 //trackOptions(player, C.TRACK_TYPE_TEXT)
             //ChoiceDialog("Subtitles", options, options.firstOrNull { it.selected } ?: options.first(), { it.label }, onDismiss = { menu = null }) { o ->
                 //player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
-                   // if (o.group == null) clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                   // else setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
-                   
-val styleItem = TrackOption("⚙ Tùy chỉnh màu & độ trễ", null, -2, false)
+                   // if (o.group == null) clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT,  true)
+                   // else setTrackTypeDisabled(C.TRACK_TYPE_TEXT,  true).setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
+       
+            val styleItem = TrackOption("⚙ Tùy chỉnh màu & độ trễ", null, -2, false)
             val offItem = TrackOption("Off", null, -1, player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT))
             val items = listOf(styleItem, offItem) + trackOptions(player, C.TRACK_TYPE_TEXT)
             ChoiceDialog("Subtitles", items, items.firstOrNull { it.selected } ?: offItem, { it.label }, onDismiss = { menu = null }) { sel ->
@@ -874,14 +877,17 @@ val styleItem = TrackOption("⚙ Tùy chỉnh màu & độ trễ", null, -2, fal
                     menu = null
                     showSubStyleDialog = true
                 } else {
+                    subEnabled = sel.group != null
+                    saveSubStyle()
                     player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
                         if (sel.group == null) clearOverridesOfType(C.TRACK_TYPE_TEXT).setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
                         else setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false).setOverrideForType(TrackSelectionOverride(sel.group.mediaTrackGroup, sel.index))
-                }.build()
-                menu = null
+                    }.build()
+                    menu = null
+                }
             }
         }
-           }  
+ 
         Menu.QUALITY -> {
             val tracks = trackOptions(player, C.TRACK_TYPE_VIDEO).distinctBy { it.label }
             val hasOverride = player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
