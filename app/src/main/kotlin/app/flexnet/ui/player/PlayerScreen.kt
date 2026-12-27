@@ -881,6 +881,7 @@ val styleItem = TrackOption("⚙ Tùy chỉnh màu & độ trễ", null, -2, fal
                 menu = null
             }
         }
+           }  
         Menu.QUALITY -> {
             val tracks = trackOptions(player, C.TRACK_TYPE_VIDEO).distinctBy { it.label }
             val hasOverride = player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
