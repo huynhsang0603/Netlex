@@ -129,12 +129,14 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
 import androidx.media3.exoplayer.hls.HlsMediaSource
-
-
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+// them phu de
+import android.graphics.Typeface
+import androidx.media3.ui.CaptionStyleCompat
 
+private enum class Menu { SUBTITLES, SUBTITLE_STYLE, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
 
-private enum class Menu { SUBTITLES, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
+//private enum class Menu { SUBTITLES, QUALITY, AUDIO, SPEED, SOURCE, EPISODES, RESIZE }
 
 private data class TrackOption(val label: String, val group: androidx.media3.common.Tracks.Group?, val index: Int, val selected: Boolean)
 
@@ -194,6 +196,21 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
     var tracksTick by remember { mutableIntStateOf(0) }
     var speed by remember { mutableFloatStateOf(settings.playbackSpeed) }
     var resize by remember { mutableStateOf(settings.resizeMode) }
+// Thêm biến lưu vĩnh viễn
+    val subPrefs = remember { context.getSharedPreferences("flexnet_sub_prefs", Context.MODE_PRIVATE) }
+    var subColor by remember { mutableIntStateOf(subPrefs.getInt("color", android.graphics.Color.WHITE)) }
+    var subBgColor by remember { mutableIntStateOf(subPrefs.getInt("bg", android.graphics.Color.TRANSPARENT)) }
+    var subScale by remember { mutableFloatStateOf(subPrefs.getFloat("scale", settings.subtitleScale)) }
+    var subDelayMs by remember { mutableLongStateOf(0L) }
+    var showSubStyleDialog by remember { mutableStateOf(false) }
+
+    fun saveSubStyle() {
+        subPrefs.edit()
+            .putInt("color", subColor)
+            .putInt("bg", subBgColor)
+            .putFloat("scale", subScale)
+            .apply()
+    }
 
     // ---------- UI state ----------
     var controlsVisible by remember { mutableStateOf(true) }
@@ -302,7 +319,9 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
     }
 
     LaunchedEffect(details, episode) {
-        val d = details ?: return@LaunchedEffect
+      
+ 
+    val d = details ?: return@LaunchedEffect
         val p = graph.extensions.provider(d.item.providerId) ?: run { error = "Extension not available"; return@LaunchedEffect }
         loadingStreams = true; error = null; segments = emptyList(); streams = emptyList()
         loadedEpisodeId = null
@@ -317,7 +336,9 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
         loadingStreams = false
     }
 
-    LaunchedEffect(streams, streamIndex) {
+    //LaunchedEffect(streams, streamIndex) {
+    LaunchedEffect(streams, streamIndex, subDelayMs) {
+
         val s = streams.getOrNull(streamIndex) ?: return@LaunchedEffect
         val d = details ?: return@LaunchedEffect
         error = null
@@ -364,9 +385,24 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
                 DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES or
                     DefaultTsPayloadReaderFactory.FLAG_DETECT_ACCESS_UNITS
             )
-        val mediaSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
-            .createMediaSource(item)
- 
+       // val mediaSource = DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
+        //    .createMediaSource(item)
+    //    Áp dụng độ trễ phụ đề 
+ val mediaSource = if (subDelayMs != 0L) {
+            object : androidx.media3.exoplayer.source.WrappingMediaSource(baseSource) {
+                override fun onChildSourceInfoRefreshed(newTimeline: androidx.media3.common.Timeline) {
+                    super.onChildSourceInfoRefreshed(object : androidx.media3.exoplayer.source.ForwardingTimeline(newTimeline) {
+                        override fun getWindow(windowIndex: Int, window: Window, defaultPositionProjectionUs: Long): Window {
+                            return super.getWindow(windowIndex, window, defaultPositionProjectionUs).apply {
+                                positionInFirstPeriodUs += subDelayMs * 1000L
+                            }
+                        }
+                    })
+                }
+            }
+        } else {
+            baseSource
+        }
        
         
 
@@ -587,8 +623,23 @@ retryCount = 0
                     ResizeMode.ZOOM -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
                     ResizeMode.FILL -> AspectRatioFrameLayout.RESIZE_MODE_FILL
                 }
-                pv.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * settings.subtitleScale)
-            },
+                //pv.subtitleView?.setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * settings.subtitleScale)
+             //hiển thị màu chữ & nền trong suốt
+                pv.subtitleView?.apply {
+                    setFractionalTextSize(SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * subScale)
+                    setStyle(
+                        androidx.media3.ui.CaptionStyleCompat(
+                            subColor,
+                            subBgColor,
+                            android.graphics.Color.TRANSPARENT,
+                            androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                            android.graphics.Color.BLACK,
+                            android.graphics.Typeface.DEFAULT_BOLD
+                        )
+                    )
+                }
+            
+             },
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -848,6 +899,36 @@ retryCount = 0
         null -> Unit
     }
 }
+//Hộp thoại tùy chỉnh giao diện & độ trễ phụ đề
+    if (showSubStyleDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showSubStyleDialog = false; saveSubStyle() },
+            title = { Text("Tùy chỉnh & Đồng bộ phụ đề") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Độ trễ: ${subDelayMs / 1000.0}s")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppButton("-0.5s") { subDelayMs -= 500L }
+                        AppButton("0s") { subDelayMs = 0L }
+                        AppButton("+0.5s") { subDelayMs += 500L }
+                    }
+                    Text("Màu chữ & Nền:")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppButton("Trắng") { subColor = android.graphics.Color.WHITE; saveSubStyle() }
+                        AppButton("Vàng") { subColor = android.graphics.Color.YELLOW; saveSubStyle() }
+                        AppButton("Nền trong") { subBgColor = android.graphics.Color.TRANSPARENT; saveSubStyle() }
+                        AppButton("Nền đen") { subBgColor = 0x99000000.toInt(); saveSubStyle() }
+                    }
+                    Text("Cỡ chữ: ${(subScale * 100).roundToInt()}%")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AppButton("-") { subScale = (subScale - 0.15f).coerceAtLeast(0.6f); saveSubStyle() }
+                        AppButton("+") { subScale = (subScale + 0.15f).coerceAtMost(2.0f); saveSubStyle() }
+                    }
+                }
+            },
+            confirmButton = { AppButton("Xong", primary = true) { showSubStyleDialog = false; saveSubStyle() } }
+        )
+    }
 
 @Composable
 private fun PlayPauseButton(playing: Boolean, modifier: Modifier, onClick: () -> Unit) {
