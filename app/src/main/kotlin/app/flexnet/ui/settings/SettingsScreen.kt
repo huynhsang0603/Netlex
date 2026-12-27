@@ -219,7 +219,11 @@ fun PlaybackSettingsScreen() {
     }
 }
 
-val Languages = listOf("", "en", "hi", "ur", "ja", "ko", "es", "fr", "de", "it", "pt", "ar", "tr", "ta", "te", "zh", "ru")
+val Languages = listOf("", "vi", "en", "hi", "ur", "ja", "ko", "es", "fr", "de", "it", "pt", "ar", "tr", "ta", "te", "zh", "ru")
 
-fun languageName(code: String, empty: String): String =
-    if (code.isEmpty()) empty else java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH).ifEmpty { code }
+fun languageName(code: String, empty: String): String = when {
+    code.isEmpty() -> empty
+    code == "vi" -> "Tiếng Việt (Vietnamese)"
+    else -> java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH).ifEmpty { code }
+}
+
