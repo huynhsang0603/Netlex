@@ -63,6 +63,9 @@ import app.flexnet.api.SkipSegment
 import app.flexnet.ui.components.NetImage
 import app.flexnet.ui.components.tvClickable
 import kotlinx.coroutines.delay
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
+
 
 fun formatTime(ms: Long): String {
     val total = (ms.coerceAtLeast(0) / 1000)
@@ -258,13 +261,13 @@ fun SeekBar(
 
 /** "Skip Intro" / "Skip Recap" button (bottom right). */
 @Composable
-fun SkipButton(type: SegmentType, focus: FocusRequester, modifier: Modifier = Modifier, onSkip: () -> Unit) {
-    val label = when (type) {
-        SegmentType.INTRO -> "Skip Intro"
-        SegmentType.RECAP -> "Skip Recap"
-        SegmentType.PREVIEW -> "Skip Preview"
-        SegmentType.CREDITS -> "Skip Credits"
-    }
+val label = when (type) {
+    SegmentType.INTRO -> stringResource(R.string.skip_intro)
+    SegmentType.RECAP -> stringResource(R.string.skip_recap)
+    SegmentType.PREVIEW -> stringResource(R.string.skip_preview)
+    SegmentType.CREDITS -> stringResource(R.string.skip_credits)
+}
+
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier
@@ -304,7 +307,8 @@ fun NextUpCard(
     Column(
         modifier.widthIn(max = 380.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xEE141418)).padding(14.dp),
     ) {
-        Text("Next episode", color = Color(0xFFA8A8B0), fontSize = 13.sp)
+        Text(stringResource(R.string.next_episode), color = Color(0xFFA8A8B0), fontSize = 13.sp)
+
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(120.dp).aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp))) {
@@ -326,15 +330,17 @@ fun NextUpCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Filled.PlayArrow, null, tint = Color.Black)
-                Text(
-                    if (countdownSeconds != null) "Play in $left" else "Play now",
-                    color = Color.Black, fontWeight = FontWeight.Bold, softWrap = false,
-                )
+               Text(
+    if (countdownSeconds != null) stringResource(R.string.play_in_sec, left) else stringResource(R.string.play_now),
+    color = Color.Black, fontWeight = FontWeight.Bold, softWrap = false,
+)
+
             }
             Box(
                 Modifier.tvClickable(RoundedCornerShape(8.dp), onClick = onCancel).background(Color(0x553A3A44))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
-            ) { Text("Cancel", color = Color.White, softWrap = false) }
+           ) { Text(stringResource(R.string.cancel), color = Color.White, softWrap = false) }
+
         }
     }
 }
