@@ -43,6 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import app.flexnet.LocalGraph
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.res.stringResource
+import androidx.core.os.LocaleListCompat
+import app.flexnet.R
+
 import app.flexnet.Routes
 import app.flexnet.data.PosterSize
 import app.flexnet.data.ResizeMode
@@ -83,19 +88,19 @@ fun SettingsScreen(navigate: (String) -> Unit) {
 
 
 
-    SettingsPage("Settings") {
-        SettingHeader("Profile")
+    SettingsPage(stringResource(R.string.nav_settings)) {
+        SettingHeader(stringResource(R.string.header_profile))
         profile?.let { p ->
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Avatar(p, 56)
                 Spacer(Modifier.width(16.dp))
                 Text(p.name, color = Color.White, style = MaterialTheme.typography.titleLarge)
             }
-            SettingLink("Edit profile", "Name, colour and avatar", Icons.Filled.Edit) { navigate(Routes.profileEdit(p.id)) }
+            SettingLink(stringResource(R.string.edit_profile), stringResource(R.string.edit_profile_desc), Icons.Filled.Edit) { navigate(Routes.profileEdit(p.id)) }
         }
-        SettingLink("Switch or manage profiles", null, Icons.Filled.SwitchAccount) { navigate(Routes.PROFILES) }
+        SettingLink(stringResource(R.string.switch_profiles), null, Icons.Filled.SwitchAccount) { navigate(Routes.PROFILES) }
 
-        SettingHeader("Extensions")
+        SettingHeader(stringResource(R.string.header_extensions))
 
 
         SettingLink(
