@@ -1,5 +1,6 @@
 package app.flexnet.ui.home
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,11 +139,16 @@ fun HomeScreen(
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var reloadTick by remember { mutableIntStateOf(0) }
+    var sectionPages by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var loadingMoreKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
 
-    LaunchedEffect(current?.provider?.id, reloadTick, loadingExt) {
+      LaunchedEffect(current?.provider?.id, reloadTick, loadingExt) {
         val p = current?.provider
         if (p == null) { sections = emptyList(); loading = loadingExt; return@LaunchedEffect }
         loading = true; error = null
+        sectionPages = emptyMap()
+        loadingMoreKeys = emptySet()
         runCatching { p.home() }
             .onSuccess { list ->
                 sections = list.map { s -> s.copy(items = s.items.map { it.copy(providerId = p.id) }) }.filter { it.items.isNotEmpty() }
@@ -207,14 +213,40 @@ Message(stringResource(R.string.no_ext_enabled), stringResource(R.string.no_ext_
                Message(stringResource(R.string.could_not_load, current.provider.name), error!!, stringResource(R.string.retry)) { reloadTick++ }
 
             }
-            else -> items(shown, key = { "s_" + it.title }) { s ->
-                if (isTop10(s.title)) Top10Row(s.title, s.items) { open(it) }
-                else PosterRow(s.title, s.items, horizontal = s.horizontal) { open(it) }
-            }
-        }
-    }
-    }
-}
+                           else -> items(shown, key = { "s_" + it.title + "_" + (it.pageData ?: "") }) { s ->
+                    val rowKey = s.title + "_" + (s.pageData ?: "")
+                    if (isTop10(s.title)) {
+                        Top10Row(s.title, s.items) { open(it) }
+                    } else {
+                        PosterRow(
+                            title = s.title,
+                            items = s.items,
+                            horizontal = s.horizontal,
+                            hasMore = s.hasMore,
+                            onLoadMore = {
+                                val p = current.provider
+                                if (s.hasMore && rowKey !in loadingMoreKeys) {
+                                    val nextPage = (sectionPages[rowKey] ?: 1) + 1
+                                    loadingMoreKeys = loadingMoreKeys + rowKey
+                                    scope.launch {
+                                        val more = runCatching { p.homeMore(s, nextPage) }.getOrDefault(emptyList())
+                                            .map { it.copy(providerId = p.id) }
+                                        more.forEach(graph.cache::put)
+                                        sectionPages = sectionPages + (rowKey to nextPage)
+                                        sections = sections.map { sec ->
+                                            if (sec.title == s.title && sec.pageData == s.pageData) {
+                                                val merged = (sec.items + more).distinctBy { it.id }
+                                                sec.copy(items = merged, hasMore = more.isNotEmpty())
+                                            } else sec
+                                        }
+                                        loadingMoreKeys = loadingMoreKeys - rowKey
+                                    }
+                                }
+                            },
+                        ) { open(it) }
+                    }
+                }
+
 
 /** Phone / portrait tablet top bar: logo and extension picker. */
 @Composable
