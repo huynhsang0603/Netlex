@@ -49,6 +49,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.flexnet.LocalGraph
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
+
 import app.flexnet.ui.theme.FormFactor
 import app.flexnet.ui.theme.formFactor
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,12 +94,16 @@ fun ProviderPicker(current: LoadedProvider?, modifier: Modifier = Modifier, onMa
     ) {
         Icon(Icons.Filled.Extension, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
-        Text(current?.provider?.name ?: "No extension", color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(current?.provider?.name ?: stringResource(R.string.no_extension), color = Color.White, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+
+      
         Icon(Icons.Filled.ArrowDropDown, null, tint = Color.White)
     }
     if (open) {
         ChoiceDialog(
-            title = "Choose extension",
+            title = stringResource(R.string.choose_extension),
+
+          
             options = providers,
             selected = current,
             label = { it.provider.name },
@@ -108,13 +115,14 @@ fun ProviderPicker(current: LoadedProvider?, modifier: Modifier = Modifier, onMa
         }
     }
 }
-
+@Composable
 fun remaining(e: HistoryEntry): String {
     val prefix = if (e.season != null && e.episode != null) "S${e.season}E${e.episode} · " else ""
-    if (e.upNext) return prefix + (e.episodeTitle ?: "Next episode")
-    val mins = ((e.durationMs - e.positionMs) / 60000).coerceAtLeast(1)
-    return "$prefix$mins min left"
+    if (e.upNext) return prefix + (e.episodeTitle ?: stringResource(R.string.next_episode))
+    val mins = ((e.durationMs - e.positionMs) / 60000).coerceAtLeast(1).toInt()
+    return prefix + stringResource(R.string.min_left, mins)
 }
+
 
 @Composable
 fun HomeScreen(
@@ -165,21 +173,25 @@ fun HomeScreen(
                 Spacer(Modifier.height(8.dp))
             } else {
                 Row(Modifier.fillMaxWidth().statusBarsPadding().padding(24.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Home", color = Color.White, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.nav_home), color = Color.White, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+
                     ProviderPicker(current, onManage = openExtensions)
                 }
             }
         }
         if (continueWatching.isNotEmpty()) {
             item(key = "continue") {
-                WideRow("Continue Watching", continueWatching, graph, play, onRemove = { graph.profiles.removeFromHistory(it.item) })
+                WideRow(stringResource(R.string.continue_watching), continueWatching, graph, play, onRemove = { graph.profiles.removeFromHistory(it.item) })
+
             }
         }
         if (upNext.isNotEmpty()) {
-            item(key = "upnext") { WideRow("Up next", upNext, graph, play, onRemove = { graph.profiles.removeFromHistory(it.item) }) }
+           item(key = "upnext") { WideRow(stringResource(R.string.up_next), upNext, graph, play, onRemove = { graph.profiles.removeFromHistory(it.item) }) }
+
         }
         if (data.myList.isNotEmpty()) {
-            item(key = "mylist") { PosterRow("My List", data.myList) { open(it) } }
+           item(key = "mylist") { PosterRow(stringResource(R.string.my_list), data.myList) { open(it) } }
+
         }
         when {
             loading -> item(key = "loading") {
@@ -188,10 +200,12 @@ fun HomeScreen(
                 }
             }
             current == null -> item(key = "empty") {
-                Message("No extensions enabled", "Add or enable an extension to fill the home page.", "Open Extensions", openExtensions)
+Message(stringResource(R.string.no_ext_enabled), stringResource(R.string.no_ext_home_msg), stringResource(R.string.open_extensions), openExtensions)
+
             }
             error != null -> item(key = "error") {
-                Message("Couldn't load ${current.provider.name}", error!!, "Retry") { reloadTick++ }
+               Message(stringResource(R.string.could_not_load, current.provider.name), error!!, stringResource(R.string.retry)) { reloadTick++ }
+
             }
             else -> items(shown, key = { "s_" + it.title }) { s ->
                 if (isTop10(s.title)) Top10Row(s.title, s.items) { open(it) }
@@ -215,7 +229,8 @@ private fun HomeTopBar(current: LoadedProvider?, onManage: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("F", color = Color(0xFFE50914), fontFamily = app.flexnet.ui.theme.LogoFont, fontSize = 30.sp)
             Spacer(Modifier.width(10.dp))
-            Text("For You", color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.for_you), color = Color.White, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+
             ProviderPicker(current, onManage = onManage)
         }
     }
