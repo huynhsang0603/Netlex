@@ -74,7 +74,7 @@ class CloudStreamProvider(val api: MainAPI) : MediaProvider {
                     items = list.list.map(::toItem),
                     horizontal = list.isHorizontalImages,
                     pageData = page.data,
-                    hasNext = resp.hasNext,
+                    hasMore = resp.hasMore,
                 )
             }
         }.filter { it.items.isNotEmpty() }
@@ -82,20 +82,16 @@ class CloudStreamProvider(val api: MainAPI) : MediaProvider {
         sections
     }
 
-    override suspend fun homeMore(section: HomeSection, page: Int): HomeSection? = withContext(Dispatchers.IO) {
-        if (!api.hasMainPage || !section.hasNext) return@withContext null
+       override suspend fun homeMore(section: HomeSection, page: Int): List<MediaItem> = withContext(Dispatchers.IO) {
+        if (!api.hasMainPage || !section.hasMore) return@withContext emptyList()
+        val pData = section.pageData ?: return@withContext emptyList()
         val resp = runCatching {
-            api.getMainPage(page, MainPageRequest(section.title, section.pageData, section.horizontal))
-        }.getOrNull() ?: return@withContext null
-        val matched = resp.items.firstOrNull { it.name == section.title } ?: resp.items.firstOrNull() ?: return@withContext null
-        HomeSection(
-            title = section.title,
-            items = matched.list.map(::toItem),
-            horizontal = matched.isHorizontalImages,
-            pageData = section.pageData,
-            hasNext = resp.hasNext && matched.list.isNotEmpty(),
-        )
+            api.getMainPage(page, MainPageRequest(section.title, pData, section.horizontal))
+        }.getOrNull() ?: return@withContext emptyList()
+        val matched = resp.items.firstOrNull { it.name == section.title } ?: resp.items.firstOrNull() ?: return@withContext emptyList()
+        matched.list.map(::toItem)
     }
+
 
 
     override suspend fun search(query: String): List<MediaItem> = withContext(Dispatchers.IO) {
