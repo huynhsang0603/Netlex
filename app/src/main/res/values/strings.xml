@@ -237,6 +237,20 @@
     <string name="edit_profile_desc">Name, colour and avatar</string>
     <string name="switch_profiles">Switch or manage profiles</string>
     <string name="header_extensions">Extensions</string>
+    <string name="play_ep">Play S%1$dE%2$d</string>
+    <string name="resume_ep">Resume S%1$dE%2$d</string>
+    <string name="seasons_count_one">1 Season</string>
+    <string name="seasons_count_other">%1$d Seasons</string>
+    <string name="season_num">Season %1$d</string>
+    <string name="no_ext_enabled">No extensions enabled</string>
+    <string name="no_ext_home_msg">Add or enable an extension to fill the home page.</string>
+    <string name="playing_now">Playing</string>
+    <string name="header_general">General</string>
+    <string name="app_language">App language</string>
+    <string name="appearance">Appearance</string>
+    <string name="appearance_desc">Accent colour, poster size, home layout</string>
+    <string name="player_playback">Player &amp; playback</string>
+    <string name="player_playback_desc">Gestures, skip intro, autoplay, quality, subtitles</string>
 
    
 </resources>
