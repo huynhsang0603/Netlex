@@ -979,7 +979,7 @@ Menu.SPEED -> ChoiceDialog(stringResource(R.string.playback_speed), listOf(0.5f,
         )
     }
      }
-        }
+        
 
 @Composable
 private fun PlayPauseButton(playing: Boolean, modifier: Modifier, onClick: () -> Unit) {
