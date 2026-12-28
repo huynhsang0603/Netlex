@@ -874,7 +874,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
             }
         }
     
-    
+    }
     // ---------- menus ----------
     when (menu) {
         Menu.SUBTITLES -> {
