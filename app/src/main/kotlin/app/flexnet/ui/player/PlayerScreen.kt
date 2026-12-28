@@ -110,6 +110,9 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.media3.ui.SubtitleView
 import app.flexnet.LocalGraph
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
+
 import app.flexnet.api.Episode
 import app.flexnet.api.MediaDetails
 import app.flexnet.api.SegmentType
@@ -729,14 +732,16 @@ retryCount = 0
                 Modifier.align(Alignment.Center).clip(RoundedCornerShape(14.dp)).background(Color(0xDD141418)).padding(24.dp).widthIn(max = 480.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("Playback problem", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.playback_problem), color = Color.White, style = MaterialTheme.typography.titleLarge)
+
                 Spacer(Modifier.height(8.dp))
                 Text(msg, color = Color(0xFFB8B8C0))
                 Spacer(Modifier.height(16.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (streamIndex < streams.lastIndex) AppButton("Next source", primary = true) { streamIndex++ }
-                    else if (streams.isNotEmpty()) AppButton("Retry", primary = true) { error = null; player.prepare(); player.play() }
-                    AppButton("Back", onClick = back)
+                    if (streamIndex < streams.lastIndex) AppButton(stringResource(R.string.next_source), primary = true) { streamIndex++ }
+else if (streams.isNotEmpty()) AppButton(stringResource(R.string.retry), primary = true) { error = null; player.prepare(); player.play() }
+AppButton(stringResource(R.string.back), onClick = back)
+
                 }
             }
         }
@@ -749,10 +754,12 @@ retryCount = 0
         if (flash != null && !(controlsVisible && settings.showSideSliders)) {
             val h = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.4f).dp.coerceIn(120.dp, 230.dp)
             if (flash == 2) {
-                VerticalSlider(brightness, Icons.Filled.BrightnessMedium, "Brightness",
+               VerticalSlider(brightness, Icons.Filled.BrightnessMedium, stringResource(R.string.brightness),
+
                     Modifier.align(Alignment.CenterStart).padding(start = 20.dp).height(h), onInteract = ::poke) { applyBrightness(it) }
             } else {
-                VerticalSlider(volume, Icons.AutoMirrored.Filled.VolumeUp, "Volume",
+                VerticalSlider(volume, Icons.AutoMirrored.Filled.VolumeUp, stringResource(R.string.volume),
+
                     Modifier.align(Alignment.CenterEnd).padding(end = 20.dp).height(h), onInteract = ::poke) { applyVolume(it) }
             }
         }
@@ -764,7 +771,8 @@ retryCount = 0
 
                 // Top bar: back, subtitles / quality / audio / speed, title panel.
                 Row(Modifier.fillMaxWidth().align(Alignment.TopStart).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
-                    PlayerIcon(Icons.AutoMirrored.Filled.ArrowBack, "Back", size = 48, onClick = back)
+                   PlayerIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), size = 48, onClick = back)
+
                     Spacer(Modifier.width(8.dp))
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                         val labels = remember(tracksTick) { currentLabels(player) }
@@ -812,15 +820,22 @@ retryCount = 0
                         Text(formatTime(duration), color = Color.White, fontSize = 14.sp, modifier = Modifier.width(64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                        if (allEpisodes.isNotEmpty()) PlayerTextButton("Episodes", Icons.Filled.VideoLibrary) { poke(); menu = Menu.EPISODES }
-                        nextEpisode?.let { ep -> PlayerTextButton("Next Episode", Icons.Filled.SkipNext) { playEpisode(ep) } }
-                        PlayerTextButton(resize.label, Icons.Filled.AspectRatio) {
+                       if (allEpisodes.isNotEmpty()) PlayerTextButton(stringResource(R.string.episodes), Icons.Filled.VideoLibrary) { poke(); menu = Menu.EPISODES }
+nextEpisode?.let { ep -> PlayerTextButton(stringResource(R.string.next_episode), Icons.Filled.SkipNext) { playEpisode(ep) } }
+val resizeLabel = when (resize) {
+    ResizeMode.FIT -> stringResource(R.string.resize_fit)
+    ResizeMode.ZOOM -> stringResource(R.string.resize_zoom)
+    ResizeMode.FILL -> stringResource(R.string.resize_fill)
+}
+PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
+
                             // One press moves to the next mode: Fit -> Zoom -> Stretch -> Fit.
                             poke()
                             resize = ResizeMode.entries[(resize.ordinal + 1) % ResizeMode.entries.size]
                         }
                         if (streams.size > 1) {
-                            PlayerTextButton(streams.getOrNull(streamIndex)?.let { it.quality ?: it.name } ?: "Source", Icons.Filled.Dns) { poke(); menu = Menu.SOURCE }
+                            PlayerTextButton(streams.getOrNull(streamIndex)?.let { it.quality ?: it.name } ?: stringResource(R.string.source), Icons.Filled.Dns) { poke(); menu = Menu.SOURCE }
+
                         }
                     }
                 }
@@ -870,9 +885,11 @@ retryCount = 0
                    // else setTrackTypeDisabled(C.TRACK_TYPE_TEXT,  true).setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
        
             val styleItem = TrackOption("⚙ Tùy chỉnh màu & độ trễ", null, -2, false)
-            val offItem = TrackOption("Off", null, -1, player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT))
-            val items = listOf(styleItem, offItem) + trackOptions(player, C.TRACK_TYPE_TEXT)
-            ChoiceDialog("Subtitles", items, items.firstOrNull { it.selected } ?: offItem, { it.label }, onDismiss = { menu = null }) { sel ->
+           // Trong Menu.SUBTITLES:
+val offItem = TrackOption(stringResource(R.string.off), null, -1, player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT))
+val items = listOf(styleItem, offItem) + trackOptions(player, C.TRACK_TYPE_TEXT)
+ChoiceDialog(stringResource(R.string.subtitles), items, items.firstOrNull { it.selected } ?: offItem, { it.label }, onDismiss = { menu = null }) { sel ->
+
                 if (sel.index == -2) {
                     menu = null
                     showSubStyleDialog = true
@@ -891,9 +908,11 @@ retryCount = 0
         Menu.QUALITY -> {
             val tracks = trackOptions(player, C.TRACK_TYPE_VIDEO).distinctBy { it.label }
             val hasOverride = player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_VIDEO }
-            val auto = TrackOption("Auto" + (player.videoFormat?.height?.let { " (${it}p)" } ?: ""), null, -1, !hasOverride)
-            val options = listOf(auto) + tracks
-            ChoiceDialog("Quality", options, if (hasOverride) tracks.firstOrNull { it.selected } else auto, { it.label }, onDismiss = { menu = null }) { o ->
+            // Trong Menu.QUALITY:
+val auto = TrackOption(stringResource(R.string.auto) + (player.videoFormat?.height?.let { " (${it}p)" } ?: ""), null, -1, !hasOverride)
+val options = listOf(auto) + tracks
+ChoiceDialog(stringResource(R.string.quality), options, if (hasOverride) tracks.firstOrNull { it.selected } else auto, { it.label }, onDismiss = { menu = null }) { o ->
+
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().apply {
                     if (o.group == null) clearOverridesOfType(C.TRACK_TYPE_VIDEO)
                     else setOverrideForType(TrackSelectionOverride(o.group.mediaTrackGroup, o.index))
@@ -903,18 +922,23 @@ retryCount = 0
         }
         Menu.AUDIO -> {
             val options = trackOptions(player, C.TRACK_TYPE_AUDIO)
-            if (options.isEmpty()) { Toast.makeText(context, "No other audio tracks", Toast.LENGTH_SHORT).show(); menu = null }
-            else ChoiceDialog("Audio", options, options.firstOrNull { it.selected }, { it.label }, onDismiss = { menu = null }) { o ->
+            // Trong Menu.AUDIO:
+if (options.isEmpty()) { Toast.makeText(context, context.getString(R.string.no_other_audio), Toast.LENGTH_SHORT).show(); menu = null }
+else ChoiceDialog(stringResource(R.string.audio), options, options.firstOrNull { it.selected }, { it.label }, onDismiss = { menu = null }) { o ->
+
                 player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
                     .setOverrideForType(TrackSelectionOverride(o.group!!.mediaTrackGroup, o.index)).build()
                 menu = null
             }
         }
-        Menu.SPEED -> ChoiceDialog("Playback speed", listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f), speed, { "${it}x" }, onDismiss = { menu = null }) {
+       // Trong Menu.SPEED & SOURCE:
+Menu.SPEED -> ChoiceDialog(stringResource(R.string.playback_speed), listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f), speed, { "${it}x" }, onDismiss = { menu = null }) {
+
             speed = it; player.setPlaybackSpeed(it); menu = null
         }
         Menu.RESIZE -> menu = null
-        Menu.SOURCE -> ChoiceDialog("Source", streams.indices.toList(), streamIndex,
+       Menu.SOURCE -> ChoiceDialog(stringResource(R.string.source), streams.indices.toList(), streamIndex,
+
             { i -> streams[i].let { s -> listOfNotNull(s.name, s.quality).joinToString(" · ") } }, onDismiss = { menu = null }) {
             streamIndex = it; menu = null
         }
@@ -981,7 +1005,9 @@ private fun TitlePanel(d: MediaDetails, episode: Episode?) {
         Box(Modifier.width(4.dp).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
         Spacer(Modifier.width(14.dp))
         Column {
-            Text("You're watching", color = Color(0xFFC8C8D0), fontSize = 13.sp)
+           
+Text(stringResource(R.string.youre_watching), color = Color(0xFFC8C8D0), fontSize = 13.sp)
+
             Text(d.item.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (episode != null) {
                 Spacer(Modifier.height(6.dp))
@@ -1026,7 +1052,9 @@ private fun trackOptions(player: ExoPlayer, type: Int): List<TrackOption> {
 private fun currentLabels(player: ExoPlayer): Triple<String, String, String> {
     val textOff = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
     val text = if (textOff) null else trackOptions(player, C.TRACK_TYPE_TEXT).firstOrNull { it.selected }?.label
-    val video = player.videoFormat?.height?.takeIf { it > 0 }?.let { "${it}p" } ?: "Quality"
-    val audio = trackOptions(player, C.TRACK_TYPE_AUDIO).firstOrNull { it.selected }?.label ?: "Audio"
-    return Triple(text ?: "Subtitles Off", video, audio)
+
+val video = player.videoFormat?.height?.takeIf { it > 0 }?.let { "${it}p" } ?: stringResource(R.string.quality)
+val audio = trackOptions(player, C.TRACK_TYPE_AUDIO).firstOrNull { it.selected }?.label ?: stringResource(R.string.audio)
+return Triple(text ?: stringResource(R.string.subtitles_off), video, audio)
+
 }
