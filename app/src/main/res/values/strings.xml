@@ -27,6 +27,8 @@
     <string name="working">Working…</string>
 
     <!-- Profiles -->
+ 
+ <string name="delete_profile_title">Delete %1$s?</string>
     <string name="whos_watching">Who\'s watching?</string>
     <string name="manage_profiles">Manage profiles</string>
     <string name="add_profile">Add profile</string>
@@ -77,6 +79,7 @@
     <string name="episodes">Episodes</string>
 
     <!-- Player -->
+   
     <string name="pause">Pause</string>
     <string name="you_are_watching">You\'re watching</string>
     <string name="subtitles">Subtitles</string>
@@ -187,8 +190,8 @@
     <string name="double_tap_seek_desc">Double tap left / right side of the video</string>
   
         
-    
-   
+    <string name="swipe_gestures">Swipe gestures</string>
+ 
     <string name="swipe_gestures_desc">Left side: brightness · right side: volume · sideways: seek</string>
     <string name="side_sliders">Brightness &amp; volume sliders</string>
     <string name="side_sliders_desc">Show the sliders on the sides of the player</string>
@@ -202,11 +205,27 @@
     <string name="subtitle_size">Subtitle size</string>
     <string name="default_label">Default</string>
 
-    <!-- Common Buttons -->
-    <string name="save">Save</string>
-    <string name="cancel">Cancel</string>
-    <string name="done">Done</string>
-    <string name="delete">Delete</string>
-    <string name="add">Add</string>
-    <string name="close">Close</string>
+     <!-- Thêm nhóm Extensions (để khớp với ExtensionsScreen.kt) -->
+    <string name="extensions">Extensions</string>
+    <string name="installed_count">Installed (%1$d)</string>
+    <string name="repos_count">Repositories (%1$d)</string>
+    <string name="add_repo">Add repository</string>
+    <string name="ext_url">Extension URL</string>
+    <string name="ext_file">Extension file</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="reload">Reload</string>
+    <string name="auto_update_ext">Auto-update extensions</string>
+    <string name="auto_update_ext_desc">On every start: install newer versions from your repositories and reinstall extensions that fail to load</string>
+    <string name="last_check">Last check: %1$s</string>
+    <string name="installed">Installed</string>
+    <string name="no_ext_yet">No extensions yet. Add a CloudStream repository, then install extensions from the Repositories tab.</string>
+    <string name="no_repos_yet">No repositories yet.</string>
+    <string name="browse">Browse</string>
+    <string name="repo_no_plugins">This repository lists no extensions.</string>
+    <string name="install">Install</string>
+    <string name="update">Update</string>
+    <string name="reinstall">Reinstall</string>
+    <string name="remove_ext_title">Remove %1$s?</string>
+    <string name="remove_ext_msg">The extension will be uninstalled.</string>
+   
 </resources>
