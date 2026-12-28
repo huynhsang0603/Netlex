@@ -60,11 +60,11 @@ import kotlinx.coroutines.launch
 
 private enum class AddKind(val title: String, val hint: String, val message: String) {
     EXTENSION(
-        "Add extension from URL", "https://example.com/MyExtension.cs3",
+        "Add extension from URL", "https://example.com",
         "A CloudStream extension (.cs3). Extensions run code inside the app: only install ones you trust.",
     ),
     REPO(
-        "Add repository", "https://example.com/repo.json",
+        "Add repository", "https://example.com",
         "A CloudStream repository: a repo.json URL, a cloudstreamrepo:// link or a repository short code.",
     ),
 }
@@ -102,39 +102,39 @@ fun ExtensionsScreen() {
         if (uri != null) run { "Installed " + ext.installFromFile(uri) }
     }
 
-    SettingsPage("Extensions") {
+    SettingsPage(stringResource(R.string.extensions)) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SelectChip("Installed (${installed.size})", tab == 0) { tab = 0 }
-            SelectChip("Repositories (${repos.size})", tab == 1) { tab = 1 }
+            SelectChip(stringResource(R.string.installed_count, installed.size), tab == 0) { tab = 0 }
+            SelectChip(stringResource(R.string.repos_count, repos.size), tab == 1) { tab = 1 }
         }
         if (busy || loading) {
             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
                 Spacer(Modifier.width(12.dp))
-                Text("Working…", color = Color(0xFFA8A8B0))
+                Text(stringResource(R.string.working), color = Color(0xFFA8A8B0))
             }
         }
 
         if (tab == 0) {
             FlowRow(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                AppButton("Add repository", Icons.Filled.Add) { adding = AddKind.REPO }
-                AppButton("Extension URL", Icons.Filled.Link) { adding = AddKind.EXTENSION }
-                AppButton("Extension file", Icons.Filled.FolderOpen) { pickFile.launch(arrayOf("*/*")) }
-                AppButton("Check for updates", Icons.Filled.SystemUpdate) { run { ext.updateAll() } }
-                AppButton("Reload", Icons.Filled.Refresh) { run { ext.reload(); "Extensions reloaded" } }
+                AppButton(stringResource(R.string.add_repo), Icons.Filled.Add) { adding = AddKind.REPO }
+                AppButton(stringResource(R.string.ext_url), Icons.Filled.Link) { adding = AddKind.EXTENSION }
+                AppButton(stringResource(R.string.ext_file), Icons.Filled.FolderOpen) { pickFile.launch(arrayOf("*/*")) }
+                AppButton(stringResource(R.string.check_updates), Icons.Filled.SystemUpdate) { run { ext.updateAll() } }
+                AppButton(stringResource(R.string.reload), Icons.Filled.Refresh) { run { ext.reload(); "Extensions reloaded" } }
             }
             app.flexnet.ui.components.SettingToggle(
-                "Auto-update extensions",
-                "On every start: install newer versions from your repositories and reinstall extensions that fail to load",
+                stringResource(R.string.auto_update_ext),
+                stringResource(R.string.auto_update_ext_desc),
                 autoUpdate,
             ) { ext.setAutoUpdate(it) }
             report?.let {
-                Text("Last check: $it", color = Color(0xFFA8A8B0), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                Text(stringResource(R.string.last_check, it), color = Color(0xFFA8A8B0), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             }
-            SettingHeader("Installed")
+            SettingHeader(stringResource(R.string.installed))
             if (installed.isEmpty()) {
                 Text(
-                    "No extensions yet. Add a CloudStream repository, then install extensions from the Repositories tab.",
+                    stringResource(R.string.no_ext_yet),
                     color = Color(0xFFA8A8B0), modifier = Modifier.padding(16.dp),
                 )
             }
@@ -156,10 +156,10 @@ fun ExtensionsScreen() {
             }
         } else {
             FlowRow(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AppButton("Add repository", Icons.Filled.Add) { adding = AddKind.REPO }
+                AppButton(stringResource(R.string.add_repo), Icons.Filled.Add) { adding = AddKind.REPO }
             }
             if (repos.isEmpty()) {
-                Text("No repositories yet.", color = Color(0xFFA8A8B0), modifier = Modifier.padding(16.dp))
+                Text(stringResource(R.string.no_repos_yet), color = Color(0xFFA8A8B0), modifier = Modifier.padding(16.dp))
             }
             repos.forEach { repo ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).background(Color(0xFF1E1E24), RoundedCornerShape(12.dp)).padding(12.dp)) {
@@ -170,7 +170,7 @@ fun ExtensionsScreen() {
                             Text(repo.name, color = Color.White, style = MaterialTheme.typography.titleMedium)
                             Text(repo.url, color = Color(0xFF8E8E96), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
                         }
-                        AppButton("Browse") {
+                        AppButton(stringResource(R.string.browse)) {
                             scope.launch { repoContents[repo.url] = runCatching { ext.fetchRepository(repo.url) } }
                         }
                         Spacer(Modifier.width(8.dp))
@@ -181,7 +181,7 @@ fun ExtensionsScreen() {
                         result.onSuccess { r ->
                             if (r.description.isNotBlank()) Text(r.description, color = Color(0xFFA8A8B0), modifier = Modifier.padding(top = 8.dp))
                             if (r.plugins.isEmpty()) {
-                                Text("This repository lists no extensions.", color = Color(0xFFA8A8B0), modifier = Modifier.padding(top = 8.dp))
+                                Text(stringResource(R.string.repo_no_plugins), color = Color(0xFFA8A8B0), modifier = Modifier.padding(top = 8.dp))
                             }
                             r.plugins.forEach { p ->
                                 val current = installed.firstOrNull {
@@ -198,9 +198,9 @@ fun ExtensionsScreen() {
                                         )
                                     }
                                     val label = when {
-                                        current == null -> "Install"
-                                        current.version != p.version.toString() -> "Update"
-                                        else -> "Reinstall"
+                                        current == null -> stringResource(R.string.install)
+                                        current.version != p.version.toString() -> stringResource(R.string.update)
+                                        else -> stringResource(R.string.reinstall)
                                     }
                                     AppButton(label, Icons.Filled.Download) {
                                         run { "Installed " + ext.install(p, repo.url) }
@@ -215,7 +215,7 @@ fun ExtensionsScreen() {
     }
 
     adding?.let { kind ->
-        InputDialog(kind.title, kind.hint, "", "Add", message = kind.message, onDismiss = { adding = null }) { url ->
+        InputDialog(kind.title, kind.hint, "", stringResource(R.string.add), message = kind.message, onDismiss = { adding = null }) { url ->
             adding = null
             if (url.isBlank()) return@InputDialog
             when (kind) {
@@ -230,8 +230,8 @@ fun ExtensionsScreen() {
             }
         }
     }
-    removing?.let { info ->
-        ConfirmDialog("Remove ${info.name}?", "The extension will be uninstalled.", "Remove", onDismiss = { removing = null }) {
+        removing?.let { info ->
+        ConfirmDialog(stringResource(R.string.remove_ext_title, info.name), stringResource(R.string.remove_ext_msg), stringResource(R.string.remove), onDismiss = { removing = null }) {
             removing = null
             run { ext.uninstall(info.id); "Removed ${info.name}" }
         }
@@ -271,7 +271,8 @@ private fun ExtensionRow(
         }
         if (onRemove != null) {
             Spacer(Modifier.width(10.dp))
-            IconAction(Icons.Filled.Delete, "Remove", onClick = onRemove)
+            IconAction(Icons.Filled.Delete, stringResource(R.string.remove), onClick = onRemove)
         }
     }
 }
+
