@@ -1048,6 +1048,7 @@ private fun trackOptions(player: ExoPlayer, type: Int): List<TrackOption> {
 }
 
 /** Labels for the top bar, like the screenshot: "Subtitles Off", "1080p", "1. English". */
+@Composable
 @OptIn(UnstableApi::class)
 private fun currentLabels(player: ExoPlayer): Triple<String, String, String> {
     val textOff = player.trackSelectionParameters.disabledTrackTypes.contains(C.TRACK_TYPE_TEXT)
