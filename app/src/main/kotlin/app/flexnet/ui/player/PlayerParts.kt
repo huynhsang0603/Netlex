@@ -261,6 +261,7 @@ fun SeekBar(
 
 /** "Skip Intro" / "Skip Recap" button (bottom right). */
 @Composable
+fun SkipButton(type: SegmentType, focus: FocusRequester, modifier: Modifier = Modifier, onSkip: () -> Unit) {
 val label = when (type) {
     SegmentType.INTRO -> stringResource(R.string.skip_intro)
     SegmentType.RECAP -> stringResource(R.string.skip_recap)
