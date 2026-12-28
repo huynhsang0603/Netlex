@@ -48,6 +48,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.flexnet.LocalGraph
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
+
 import app.flexnet.data.Profile
 import app.flexnet.ui.components.AppButton
 import app.flexnet.ui.components.Avatar
@@ -72,7 +75,11 @@ fun ProfilesScreen(onPicked: () -> Unit, onEdit: (String) -> Unit) {
     ) {
         app.flexnet.ui.theme.Wordmark(Modifier.align(Alignment.Start))
         Spacer(Modifier.height(24.dp))
-        Text(if (manage) "Manage profiles" else "Who's watching?", color = Color.White, style = MaterialTheme.typography.headlineLarge)
+        Text(
+            if (manage) stringResource(R.string.manage_profiles) else stringResource(R.string.whos_watching),
+            color = Color.White,
+            style = MaterialTheme.typography.headlineLarge,
+        )
         Spacer(Modifier.height(36.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             file.profiles.forEachIndexed { i, p ->
@@ -86,14 +93,17 @@ fun ProfilesScreen(onPicked: () -> Unit, onEdit: (String) -> Unit) {
                         Modifier.size(110.dp).tvClickable(RoundedCornerShape(16.dp)) { onEdit("new") }
                             .border(2.dp, Color(0xFF55555E), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(Icons.Filled.Add, "Add profile", tint = Color(0xFFC8C8D0), modifier = Modifier.size(48.dp)) }
+                    ) { Icon(Icons.Filled.Add, stringResource(R.string.add_profile), tint = Color(0xFFC8C8D0), modifier = Modifier.size(48.dp)) }
                     Spacer(Modifier.height(10.dp))
-                    Text("Add profile", color = Color(0xFFA8A8B0), textAlign = TextAlign.Center)
+                    Text(stringResource(R.string.add_profile), color = Color(0xFFA8A8B0), textAlign = TextAlign.Center)
                 }
             }
         }
         Spacer(Modifier.height(44.dp))
-        AppButton(if (manage) "Done" else "Manage profiles", if (manage) null else Icons.Filled.Edit) { manage = !manage }
+        AppButton(
+            if (manage) stringResource(R.string.done) else stringResource(R.string.manage_profiles),
+            if (manage) null else Icons.Filled.Edit,
+        ) { manage = !manage }
     }
 }
 
@@ -132,21 +142,25 @@ fun ProfileEditScreen(id: String, done: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            Text(if (existing == null) "Add profile" else "Edit profile", color = Color.White, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                if (existing == null) stringResource(R.string.add_profile) else stringResource(R.string.edit_profile),
+                color = Color.White,
+                style = MaterialTheme.typography.headlineMedium,
+            )
             Spacer(Modifier.height(24.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(preview, 96)
                 Spacer(Modifier.width(24.dp))
                 OutlinedTextField(
                     value = name, onValueChange = { name = it.take(24) }, singleLine = true,
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.profile_name)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                     colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Color.White, unfocusedTextColor = Color.White),
                     modifier = Modifier.weight(1f),
                 )
             }
             Spacer(Modifier.height(28.dp))
-            Text("Colour", color = Color(0xFFA8A8B0), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.profile_colour), color = Color(0xFFA8A8B0), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ProfileColors.forEachIndexed { i, c ->
@@ -157,7 +171,7 @@ fun ProfileEditScreen(id: String, done: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Text("Avatar", color = Color(0xFFA8A8B0), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.profile_avatar), color = Color(0xFFA8A8B0), style = MaterialTheme.typography.labelLarge)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Emojis.forEach { e ->
@@ -170,24 +184,25 @@ fun ProfileEditScreen(id: String, done: () -> Unit) {
             }
             Spacer(Modifier.height(32.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                AppButton("Save", primary = true) {
+                AppButton(stringResource(R.string.save), primary = true) {
                     if (existing == null) graph.profiles.create(name, color, avatar)
                     else graph.profiles.update(existing.copy(name = name.trim().ifEmpty { existing.name }, colorIndex = color, avatar = avatar))
                     done()
                 }
-                AppButton("Cancel", onClick = done)
+                AppButton(stringResource(R.string.cancel), onClick = done)
                 if (existing != null && file.profiles.size > 1) {
-                    AppButton("Delete profile", Icons.Filled.Delete) { confirmDelete = true }
+                    AppButton(stringResource(R.string.delete_profile), Icons.Filled.Delete) { confirmDelete = true }
                 }
             }
         }
     }
     if (confirmDelete && existing != null) {
         ConfirmDialog(
-            "Delete ${existing.name}?",
-            "This profile's history, My List and settings will be removed.",
-            "Delete",
+            stringResource(R.string.delete_profile_title, existing.name),
+            stringResource(R.string.delete_profile_msg),
+            stringResource(R.string.delete),
             onDismiss = { confirmDelete = false },
         ) { graph.profiles.delete(existing.id); confirmDelete = false; done() }
     }
 }
+
