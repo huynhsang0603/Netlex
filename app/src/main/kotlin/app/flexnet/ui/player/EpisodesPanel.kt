@@ -54,6 +54,9 @@ import app.flexnet.api.MediaDetails
 import app.flexnet.ui.components.NetImage
 import app.flexnet.ui.components.SelectChip
 import app.flexnet.ui.components.tvClickable
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
+
 
 /**
  * Side panel listing episodes with thumbnails, runtime, overview and progress.
@@ -98,13 +101,15 @@ fun EpisodesPanel(
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Episodes", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                   Text(stringResource(R.string.episodes), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+
                     Text(details.item.title, color = Color(0xFFA8A8B0), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Box(
                     Modifier.size(44.dp).tvClickable(RoundedCornerShape(22.dp), onClick = onClose).background(Color(0x33FFFFFF)),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Close, "Close", tint = Color.White) }
+                ) { Icon(Icons.Filled.Close, stringResource(R.string.close), tint = Color.White) }
+
             }
             if (seasons.size > 1) {
                 LazyRow(
@@ -112,7 +117,8 @@ fun EpisodesPanel(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(seasons.size) { i ->
-                        SelectChip(seasons[i].title ?: "Season ${seasons[i].number}", i == seasonIndex) { seasonIndex = i }
+                        SelectChip(seasons[i].title ?: stringResource(R.string.season_num, seasons[i].number), i == seasonIndex) { seasonIndex = i }
+
                     }
                 }
             } else {
@@ -158,10 +164,11 @@ fun EpisodesPanel(
                                     color = if (isCurrent) accent else Color(0xFFA8A8B0), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f),
                                 )
-                                when {
-                                    isCurrent -> Text("Playing", color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                                    p >= 0.95f -> Icon(Icons.Filled.CheckCircle, "Watched", tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
-                                }
+                              when {
+    isCurrent -> Text(stringResource(R.string.playing_now), color = accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    p >= 0.95f -> Icon(Icons.Filled.CheckCircle, stringResource(R.string.watched), tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(16.dp))
+}
+
                             }
                             Text(ep.title, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             ep.overview?.let {
