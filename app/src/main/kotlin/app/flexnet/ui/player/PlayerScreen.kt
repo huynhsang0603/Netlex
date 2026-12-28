@@ -974,7 +974,7 @@ Menu.SPEED -> ChoiceDialog(stringResource(R.string.playback_speed), listOf(0.5f,
                         AppButton("+") { subScale = (subScale + 0.15f).coerceAtMost(2.0f); saveSubStyle() }
                     }
                 }
-            }
+            },
             confirmButton = { AppButton("Xong", primary = true) { showSubStyleDialog = false; saveSubStyle() } }
         )
     }
