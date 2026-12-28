@@ -978,7 +978,7 @@ Menu.SPEED -> ChoiceDialog(stringResource(R.string.playback_speed), listOf(0.5f,
             confirmButton = { AppButton("Xong", primary = true) { showSubStyleDialog = false; saveSubStyle() } }
         )
     }
-     }
+}
         
 
 @Composable
