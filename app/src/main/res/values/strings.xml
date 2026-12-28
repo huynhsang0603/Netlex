@@ -174,12 +174,6 @@
     <string name="appearance_show_titles">Show titles under posters</string>
 
     <!-- Playback Settings -->
-    <string name="playback_section_episodes">Episodes</string>
-    <string name="playback_autoplay">Autoplay next episode</string>
-    <string name="playback_autoplay_sub">Starts the next episode after a countdown</string>
-    <string name="playback_countdown">Autoplay countdown</string>
-    <string name="playback_next_credits">Show \"Next episode\" during credits</string>
-    <string name="playback_next_credits_sub">When credit timestamps are known</string>
     <string name="header_episodes">Episodes</string>
     <string name="autoplay_next">Autoplay next episode</string>
     <string name="autoplay_next_desc">Starts the next episode after a countdown</string>
@@ -192,3 +186,28 @@
     <string name="double_tap_seek">Double tap to seek</string>
     <string name="double_tap_seek_desc">Double tap left / right side of the video</string>
     <string name="swipe_gestures">Swipe gestures</string>
+        <string name="seek_step">Seek step (buttons, double tap, remote)</string>
+    <string name="double_tap_seek">Double tap to seek</string>
+    <string name="double_tap_seek_desc">Double tap left / right side of the video</string>
+    <string name="swipe_gestures">Swipe gestures</string>
+    <string name="swipe_gestures_desc">Left side: brightness · right side: volume · sideways: seek</string>
+    <string name="side_sliders">Brightness &amp; volume sliders</string>
+    <string name="side_sliders_desc">Show the sliders on the sides of the player</string>
+    <string name="remember_brightness">Remember brightness</string>
+    <string name="remember_brightness_desc">Keep the player brightness between videos</string>
+    <string name="video_size">Video size</string>
+    <string name="header_quality_lang">Quality &amp; language</string>
+    <string name="max_quality">Maximum quality</string>
+    <string name="pref_audio_lang">Preferred audio language</string>
+    <string name="pref_sub_lang">Preferred subtitle language</string>
+    <string name="subtitle_size">Subtitle size</string>
+    <string name="default_label">Default</string>
+
+    <!-- Common Buttons -->
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="delete">Delete</string>
+    <string name="add">Add</string>
+    <string name="close">Close</string>
+</resources>
