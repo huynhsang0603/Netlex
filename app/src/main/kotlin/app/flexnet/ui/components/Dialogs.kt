@@ -1,4 +1,6 @@
 package app.flexnet.ui.components
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -123,7 +125,7 @@ fun InputDialog(
             )
             Spacer(Modifier.size(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                AppButton("Cancel", onClick = onDismiss)
+                AppButton(stringResource(R.string.cancel), onClick = onDismiss)
                 Spacer(Modifier.width(12.dp))
                 AppButton(confirm, primary = true) { onConfirm(text.trim()) }
             }
@@ -142,7 +144,7 @@ fun ConfirmDialog(title: String, message: String, confirm: String, onDismiss: ()
             Text(message, color = Color(0xFFB8B8C0), style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.size(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                AppButton("Cancel", onClick = onDismiss)
+                AppButton(stringResource(R.string.cancel), onClick = onDismiss)
                 Spacer(Modifier.width(12.dp))
                 AppButton(confirm, primary = true, onClick = onConfirm)
             }
