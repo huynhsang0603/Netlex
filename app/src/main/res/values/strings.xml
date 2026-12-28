@@ -185,11 +185,10 @@
     <string name="seek_step">Seek step (buttons, double tap, remote)</string>
     <string name="double_tap_seek">Double tap to seek</string>
     <string name="double_tap_seek_desc">Double tap left / right side of the video</string>
-    <string name="swipe_gestures">Swipe gestures</string>
-        <string name="seek_step">Seek step (buttons, double tap, remote)</string>
-    <string name="double_tap_seek">Double tap to seek</string>
-    <string name="double_tap_seek_desc">Double tap left / right side of the video</string>
-    <string name="swipe_gestures">Swipe gestures</string>
+  
+        
+    
+   
     <string name="swipe_gestures_desc">Left side: brightness · right side: volume · sideways: seek</string>
     <string name="side_sliders">Brightness &amp; volume sliders</string>
     <string name="side_sliders_desc">Show the sliders on the sides of the player</string>
