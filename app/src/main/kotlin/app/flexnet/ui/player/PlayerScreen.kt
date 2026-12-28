@@ -775,7 +775,7 @@ AppButton(stringResource(R.string.back), onClick = back)
 
                     Spacer(Modifier.width(8.dp))
                     Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        val labels = remember(tracksTick) { currentLabels(player) }
+                       val labels = currentLabels(player)
                         PlayerTextButton(labels.first, Icons.Filled.Subtitles) { poke(); menu = Menu.SUBTITLES }
                         PlayerTextButton(labels.second, Icons.Filled.HighQuality) { poke(); menu = Menu.QUALITY }
                         PlayerTextButton(labels.third, Icons.Filled.Audiotrack) { poke(); menu = Menu.AUDIO }
@@ -979,6 +979,7 @@ Menu.SPEED -> ChoiceDialog(stringResource(R.string.playback_speed), listOf(0.5f,
         )
     }
      }
+        }
 
 @Composable
 private fun PlayPauseButton(playing: Boolean, modifier: Modifier, onClick: () -> Unit) {
