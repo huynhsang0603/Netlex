@@ -74,7 +74,7 @@ class CloudStreamProvider(val api: MainAPI) : MediaProvider {
                     items = list.list.map(::toItem),
                     horizontal = list.isHorizontalImages,
                     pageData = page.data,
-                    hasMore =  resp.hasNext,
+                   hasMore = resp.hasNext,
                 )
             }
         }.filter { it.items.isNotEmpty() }
