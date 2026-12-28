@@ -206,6 +206,10 @@
     <string name="default_label">Default</string>
 
      <!-- Thêm nhóm Extensions (để khớp với ExtensionsScreen.kt) -->
+        <string name="add_ext_url_title">Add extension from URL</string>
+    <string name="add_ext_url_msg">A CloudStream extension (.cs3). Extensions run code inside the app: only install ones you trust.</string>
+    <string name="add_repo_msg">A CloudStream repository: a repo.json URL, a cloudstreamrepo:// link or a repository short code.</string>
+
     <string name="extensions">Extensions</string>
     <string name="installed_count">Installed (%1$d)</string>
     <string name="repos_count">Repositories (%1$d)</string>
