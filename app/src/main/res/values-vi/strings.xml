@@ -203,4 +203,10 @@
     <string name="delete">Xóa</string>
     <string name="add">Thêm</string>
     <string name="close">Đóng</string>
+
+<string name="add_ext_url_title">Thêm tiện ích từ URL</string>
+<string name="add_ext_url_msg">Tiện ích mở rộng CloudStream (.cs3). Tiện ích chạy mã trực tiếp trong ứng dụng: chỉ cài đặt từ nguồn bạn tin cậy.</string>
+<string name="add_repo_msg">Kho lưu trữ CloudStream: đường dẫn repo.json, liên kết cloudstreamrepo:// hoặc mã rút gọn.</string>
+<string name="repo_no_plugins">Kho lưu trữ này chưa có tiện ích nào.</string>
+
 </resources>
