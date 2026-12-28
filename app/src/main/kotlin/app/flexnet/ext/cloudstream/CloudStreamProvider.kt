@@ -55,20 +55,48 @@ class CloudStreamProvider(val api: MainAPI) : MediaProvider {
     /** Movie / live item id → the data string to pass to loadLinks. */
     private val movieData = ConcurrentHashMap<String, String>()
 
-    override suspend fun home(): List<HomeSection> = withContext(Dispatchers.IO) {
+        override suspend fun home(): List<HomeSection> = withContext(Dispatchers.IO) {
         if (!api.hasMainPage) return@withContext emptyList()
         val results = coroutineScope {
             api.mainPage.map { page ->
-                async { runCatching { api.getMainPage(1, MainPageRequest(page.name, page.data, page.horizontalImages)) } }
+                async {
+                    page to runCatching {
+                        api.getMainPage(1, MainPageRequest(page.name, page.data, page.horizontalImages))
+                    }
+                }
             }.awaitAll()
         }
-        val sections = results.mapNotNull { it.getOrNull() }
-            .flatMap { it.items }
-            .map { list -> HomeSection(list.name, list.list.map(::toItem), horizontal = list.isHorizontalImages) }
-            .filter { it.items.isNotEmpty() }
-        if (sections.isEmpty()) results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it.friendly() }
+        val sections = results.flatMap { (page, res) ->
+            val resp = res.getOrNull() ?: return@flatMap emptyList()
+            resp.items.map { list ->
+                HomeSection(
+                    title = list.name,
+                    items = list.list.map(::toItem),
+                    horizontal = list.isHorizontalImages,
+                    pageData = page.data,
+                    hasNext = resp.hasNext,
+                )
+            }
+        }.filter { it.items.isNotEmpty() }
+        if (sections.isEmpty()) results.firstNotNullOfOrNull { it.second.exceptionOrNull() }?.let { throw it.friendly() }
         sections
     }
+
+    override suspend fun homeMore(section: HomeSection, page: Int): HomeSection? = withContext(Dispatchers.IO) {
+        if (!api.hasMainPage || !section.hasNext) return@withContext null
+        val resp = runCatching {
+            api.getMainPage(page, MainPageRequest(section.title, section.pageData, section.horizontal))
+        }.getOrNull() ?: return@withContext null
+        val matched = resp.items.firstOrNull { it.name == section.title } ?: resp.items.firstOrNull() ?: return@withContext null
+        HomeSection(
+            title = section.title,
+            items = matched.list.map(::toItem),
+            horizontal = matched.isHorizontalImages,
+            pageData = section.pageData,
+            hasNext = resp.hasNext && matched.list.isNotEmpty(),
+        )
+    }
+
 
     override suspend fun search(query: String): List<MediaItem> = withContext(Dispatchers.IO) {
         val results = try {
