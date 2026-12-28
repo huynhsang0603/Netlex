@@ -12,6 +12,9 @@ interface MediaProvider {
     val name: String
 
     suspend fun home(): List<HomeSection>
+        suspend fun home(): List<HomeSection>
+    suspend fun homeMore(section: HomeSection, page: Int): HomeSection? = null
+
 
     suspend fun search(query: String): List<MediaItem>
 
