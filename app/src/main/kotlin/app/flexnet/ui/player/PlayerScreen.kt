@@ -839,7 +839,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
                         }
 
                         }
-                    }
+                    
                 
             
         
