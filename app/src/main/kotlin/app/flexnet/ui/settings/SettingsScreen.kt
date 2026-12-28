@@ -109,9 +109,32 @@ fun SettingsScreen(navigate: (String) -> Unit) {
             Icons.Filled.Extension,
         ) { navigate(Routes.EXTENSIONS) }
 
-        SettingHeader("General")
-        SettingLink("Appearance", "Accent colour, poster size, home layout", Icons.Filled.Palette) { navigate(Routes.APPEARANCE) }
-        SettingLink("Player & playback", "Gestures, skip intro, autoplay, quality, subtitles", Icons.Filled.PlayCircle) { navigate(Routes.PLAYBACK) }
+               SettingHeader(stringResource(R.string.header_general))
+
+        val currentTag = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+        val selectedLang = when {
+            currentTag.startsWith("vi") -> "vi"
+            currentTag.startsWith("en") -> "en"
+            else -> ""
+        }
+        SettingChoice(
+            title = stringResource(R.string.app_language),
+            options = listOf("", "vi", "en"),
+            selected = selectedLang,
+            label = { code ->
+                when (code) {
+                    "vi" -> "Tiếng Việt"
+                    "en" -> "English"
+                    else -> if (android.content.res.Resources.getSystem().configuration.locales[0].language == "vi") "Mặc định theo hệ thống" else "System default"
+                }
+            }
+        ) { code ->
+            val locales = if (code.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(code)
+            AppCompatDelegate.setApplicationLocales(locales)
+        }
+
+        SettingLink(stringResource(R.string.appearance), stringResource(R.string.appearance_desc), Icons.Filled.Palette) { navigate(Routes.APPEARANCE) }
+        SettingLink(stringResource(R.string.player_playback), stringResource(R.string.player_playback_desc), Icons.Filled.PlayCircle) { navigate(Routes.PLAYBACK) }
 
         SettingHeader("Metadata")
         SettingToggle(
