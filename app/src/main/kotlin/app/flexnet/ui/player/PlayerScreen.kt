@@ -840,8 +840,8 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
 
                         }
                     }
-                }
-            }
+                
+            
         
 
         // Skip intro button (visible with or without controls).
@@ -874,7 +874,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
             }
         }
     
-    }
+    
     // ---------- menus ----------
     when (menu) {
         Menu.SUBTITLES -> {
