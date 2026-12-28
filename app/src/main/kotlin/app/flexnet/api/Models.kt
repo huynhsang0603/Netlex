@@ -30,7 +30,7 @@ data class HomeSection(
     val items: List<MediaItem>,
     val horizontal: Boolean = false,
     val pageData: String? = null,
-    val hasNext: Boolean = false,
+    val hasMore: Boolean = false,
 )
 
 
