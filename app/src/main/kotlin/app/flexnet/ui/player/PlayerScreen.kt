@@ -873,7 +873,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
                 if (ep.id != episode?.id) playEpisode(ep)
             }
         }
-    }
+    
 
     // ---------- menus ----------
     when (menu) {
