@@ -25,7 +25,14 @@ data class MediaItem(
 
 /** A home row. [horizontal] is true when the extension says its images are landscape. */
 @Serializable
-data class HomeSection(val title: String, val items: List<MediaItem>, val horizontal: Boolean = false)
+data class HomeSection(
+    val title: String,
+    val items: List<MediaItem>,
+    val horizontal: Boolean = false,
+    val pageData: String? = null,
+    val hasNext: Boolean = false,
+)
+
 
 @Serializable
 data class Episode(
