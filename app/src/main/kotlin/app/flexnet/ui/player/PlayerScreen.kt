@@ -833,7 +833,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
                             poke()
                             resize = ResizeMode.entries[(resize.ordinal + 1) % ResizeMode.entries.size]
                         }
-                                                val sourceLabel = stringResource(R.string.source)
+                         val sourceLabel = stringResource(R.string.source)
                         if (streams.size > 1) {
                             PlayerTextButton(streams.getOrNull(streamIndex)?.let { it.quality ?: it.name } ?: sourceLabel, Icons.Filled.Dns) { poke(); menu = Menu.SOURCE }
                         }
@@ -842,7 +842,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
                     }
                 }
             }
-        }
+        
 
         // Skip intro button (visible with or without controls).
         if (showSkipButton && !showNext) {
@@ -874,7 +874,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
             }
         }
     
-
+    }
     // ---------- menus ----------
     when (menu) {
         Menu.SUBTITLES -> {
