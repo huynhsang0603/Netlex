@@ -3,6 +3,9 @@ package app.flexnet
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -71,10 +74,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 
 object Routes {
+   object Routes {
     const val PROFILES = "profiles"
     const val PROFILE_EDIT = "profile/{id}"
     const val HOME = "home"
     const val SEARCH = "search"
+
     const val LIBRARY = "library"
     const val EXTENSIONS = "settings/extensions"
     const val SETTINGS = "settings"
@@ -89,7 +94,8 @@ object Routes {
         "player/${Uri.encode(key)}" + (episodeId?.let { "?ep=${Uri.encode(it)}" } ?: "")
 }
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
+//class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -209,9 +215,10 @@ private fun BottomBar(nav: NavHostController, route: String?) {
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BottomItem(Icons.Filled.Home, "Home", route == Routes.HOME) { goTab(nav, route, Routes.HOME) }
-        BottomItem(Icons.Filled.Search, "Search", route == Routes.SEARCH) { goTab(nav, route, Routes.SEARCH) }
-        BottomItem(Icons.Filled.VideoLibrary, "Library", route == Routes.LIBRARY) { goTab(nav, route, Routes.LIBRARY) }
+        BottomItem(Icons.Filled.Home, stringResource(R.string.nav_home), route == Routes.HOME) { goTab(nav, route, Routes.HOME) }
+BottomItem(Icons.Filled.Search, stringResource(R.string.nav_search), route == Routes.SEARCH) { goTab(nav, route, Routes.SEARCH) }
+BottomItem(Icons.Filled.VideoLibrary, stringResource(R.string.nav_library), route == Routes.LIBRARY) { goTab(nav, route, Routes.LIBRARY) }
+
         val mine = route?.startsWith("settings") == true
         Column(
             Modifier
@@ -223,7 +230,8 @@ private fun BottomBar(nav: NavHostController, route: String?) {
                 Modifier.then(if (mine) Modifier.border(2.dp, accent, RoundedCornerShape(6.dp)) else Modifier).padding(1.dp),
             ) { profile?.let { Avatar(it, 22) } }
             Spacer(Modifier.height(3.dp))
-            Text("My FlexNet", color = if (mine) Color.White else Color(0xFFA8A8B0), fontSize = 10.sp, maxLines = 1, softWrap = false)
+            Text(stringResource(R.string.nav_my_flexnet), color = if (mine) Color.White else Color(0xFFA8A8B0), fontSize = 10.sp, maxLines = 1, softWrap = false)
+
         }
     }
 }
@@ -266,10 +274,11 @@ private fun SideRail(nav: NavHostController, route: String?) {
             }
         }
         Spacer(Modifier.height(16.dp))
-        RailItem(Icons.Filled.Search, "Search", route == Routes.SEARCH) { go(Routes.SEARCH) }
-        RailItem(Icons.Filled.Home, "Home", route == Routes.HOME) { go(Routes.HOME) }
-        RailItem(Icons.Filled.VideoLibrary, "Library", route == Routes.LIBRARY) { go(Routes.LIBRARY) }
-        RailItem(Icons.Filled.Settings, "Settings", route?.startsWith("settings") == true) { go(Routes.SETTINGS) }
+       RailItem(Icons.Filled.Search, stringResource(R.string.nav_search), route == Routes.SEARCH) { go(Routes.SEARCH) }
+RailItem(Icons.Filled.Home, stringResource(R.string.nav_home), route == Routes.HOME) { go(Routes.HOME) }
+RailItem(Icons.Filled.VideoLibrary, stringResource(R.string.nav_library), route == Routes.LIBRARY) { go(Routes.LIBRARY) }
+RailItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), route?.startsWith("settings") == true) { go(Routes.SETTINGS) }
+
     }
 }
 
