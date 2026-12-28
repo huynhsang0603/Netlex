@@ -231,5 +231,12 @@
     <string name="reinstall">Reinstall</string>
     <string name="remove_ext_title">Remove %1$s?</string>
     <string name="remove_ext_msg">The extension will be uninstalled.</string>
+        <string name="play_in_sec">Play in %1$d</string>
+    <string name="youre_watching">You\'re watching</string>
+    <string name="header_profile">Profile</string>
+    <string name="edit_profile_desc">Name, colour and avatar</string>
+    <string name="switch_profiles">Switch or manage profiles</string>
+    <string name="header_extensions">Extensions</string>
+
    
 </resources>
