@@ -74,7 +74,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 
 object Routes {
-   object Routes {
+   
     const val PROFILES = "profiles"
     const val PROFILE_EDIT = "profile/{id}"
     const val HOME = "home"
