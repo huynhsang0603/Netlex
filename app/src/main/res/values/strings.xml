@@ -180,3 +180,15 @@
     <string name="playback_countdown">Autoplay countdown</string>
     <string name="playback_next_credits">Show \"Next episode\" during credits</string>
     <string name="playback_next_credits_sub">When credit timestamps are known</string>
+    <string name="header_episodes">Episodes</string>
+    <string name="autoplay_next">Autoplay next episode</string>
+    <string name="autoplay_next_desc">Starts the next episode after a countdown</string>
+    <string name="autoplay_countdown">Autoplay countdown</string>
+    <string name="next_on_credits">Show \"Next episode\" during credits</string>
+    <string name="next_on_credits_desc">When credit timestamps are known</string>
+    <string name="header_skip">Skip</string>
+    <string name="header_controls">Controls</string>
+    <string name="seek_step">Seek step (buttons, double tap, remote)</string>
+    <string name="double_tap_seek">Double tap to seek</string>
+    <string name="double_tap_seek_desc">Double tap left / right side of the video</string>
+    <string name="swipe_gestures">Swipe gestures</string>
