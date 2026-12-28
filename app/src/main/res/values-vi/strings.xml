@@ -1,0 +1,206 @@
+xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FlexNet</string>
+
+    <!-- Điều hướng -->
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_search">Tìm kiếm</string>
+    <string name="nav_library">Thư viện</string>
+    <string name="nav_my_flexnet">Của tôi</string>
+    <string name="nav_settings">Cài đặt</string>
+    <string name="for_you">Dành cho bạn</string>
+
+    <!-- Hồ sơ -->
+    <string name="whos_watching">Ai đang xem?</string>
+    <string name="manage_profiles">Quản lý hồ sơ</string>
+    <string name="add_profile">Thêm hồ sơ</string>
+    <string name="edit_profile">Sửa hồ sơ</string>
+    <string name="delete_profile">Xóa hồ sơ</string>
+    <string name="profile_name">Tên hồ sơ</string>
+    <string name="profile_colour">Màu sắc</string>
+    <string name="profile_avatar">Ảnh đại diện</string>
+    <string name="delete_profile_title">Xóa hồ sơ %1$s?</string>
+    <string name="delete_profile_msg">Lịch sử xem, Danh sách của tôi và cài đặt của hồ sơ này sẽ bị xóa.</string>
+
+    <!-- Trang chủ & Thư viện -->
+    <string name="continue_watching">Tiếp tục xem</string>
+    <string name="up_next">Tiếp theo</string>
+    <string name="my_list">Danh sách của tôi</string>
+    <string name="history">Lịch sử xem</string>
+    <string name="my_list_empty">Các phim bạn thêm bằng nút \"+ Danh sách\" sẽ hiện ở đây.</string>
+    <string name="view_all">Xem tất cả</string>
+    <string name="no_extension">Chưa chọn nguồn</string>
+    <string name="choose_extension">Chọn tiện ích nguồn</string>
+    <string name="no_ext_enabled">Chưa bật tiện ích nào</string>
+    <string name="no_ext_home_msg">Hãy thêm hoặc bật một tiện ích để hiển thị nội dung trang chủ.</string>
+    <string name="no_ext_search_msg">Cài đặt hoặc bật tiện ích để bắt đầu tìm kiếm.</string>
+    <string name="open_extensions">Mở Tiện ích</string>
+    <string name="could_not_load">Không thể tải %1$s</string>
+    <string name="retry">Thử lại</string>
+    <string name="min_left">Còn %1$d phút</string>
+    <string name="next_episode">Tập tiếp theo</string>
+
+    <!-- Tìm kiếm -->
+    <string name="search_in_ext">Tìm trong %1$s</string>
+    <string name="an_extension">tiện ích</string>
+    <string name="search_in">Tìm kiếm trong</string>
+    <string name="search_failed">Tìm kiếm thất bại</string>
+    <string name="no_results">Không có kết quả trong %1$s cho \"%2$s\"</string>
+    <string name="clear">Xóa</string>
+
+    <!-- Chi tiết phim -->
+    <string name="back">Quay lại</string>
+    <string name="play">Phát</string>
+    <string name="resume">Xem tiếp</string>
+    <string name="play_ep">Phát P%1$dT%2$d</string>
+    <string name="resume_ep">Xem tiếp P%1$dT%2$d</string>
+    <string name="start_over">Xem lại từ đầu</string>
+    <string name="more_info">Chi tiết</string>
+    <string name="cast_prefix">Diễn viên: %1$s</string>
+    <string name="episodes">Danh sách tập</string>
+    <string name="season_num">Phần %1$d</string>
+    <string name="seasons_count_one">1 Phần</string>
+    <string name="seasons_count_other">%1$d Phần</string>
+    <string name="could_not_load_title">Không thể tải thông tin phim</string>
+
+    <!-- Trình phát video -->
+    <string name="youre_watching">Bạn đang xem</string>
+    <string name="skip_intro">Bỏ qua giới thiệu</string>
+    <string name="skip_recap">Bỏ qua tóm tắt</string>
+    <string name="skip_preview">Bỏ qua xem trước</string>
+    <string name="skip_credits">Bỏ qua danh đề</string>
+    <string name="subtitles">Phụ đề</string>
+    <string name="subtitles_off">Tắt phụ đề</string>
+    <string name="quality">Chất lượng</string>
+    <string name="auto">Tự động</string>
+    <string name="audio">Âm thanh</string>
+    <string name="no_other_audio">Không có kênh âm thanh khác</string>
+    <string name="playback_speed">Tốc độ phát</string>
+    <string name="source">Nguồn phát</string>
+    <string name="brightness">Độ sáng</string>
+    <string name="volume">Âm lượng</string>
+    <string name="playing_now">Đang phát</string>
+    <string name="watched">Đã xem</string>
+    <string name="play_in_sec">Phát sau %1$ds</string>
+    <string name="play_now">Phát ngay</string>
+    <string name="playback_problem">Lỗi phát video</string>
+    <string name="next_source">Nguồn khác</string>
+    <string name="off">Tắt</string>
+    <string name="pause">Tạm dừng</string>
+
+    <!-- Chế độ khung hình & Bỏ qua -->
+    <string name="mode_off">Tắt</string>
+    <string name="mode_button">Hiện nút bấm</string>
+    <string name="mode_auto">Tự động bỏ qua</string>
+    <string name="size_small">Nhỏ</string>
+    <string name="size_medium">Vừa</string>
+    <string name="size_large">Lớn</string>
+    <string name="resize_fit">Vừa màn hình</string>
+    <string name="resize_zoom">Phóng to</string>
+    <string name="resize_fill">Kéo giãn</string>
+
+    <!-- Tiện ích mở rộng -->
+    <string name="extensions">Tiện ích mở rộng</string>
+    <string name="installed_count">Đã cài (%1$d)</string>
+    <string name="repos_count">Kho lưu trữ (%1$d)</string>
+    <string name="working">Đang xử lý…</string>
+    <string name="add_repo">Thêm kho tiện ích</string>
+    <string name="ext_url">Link tiện ích (.cs3)</string>
+    <string name="ext_file">Tệp tiện ích</string>
+    <string name="check_updates">Kiểm tra cập nhật</string>
+    <string name="reload">Tải lại</string>
+    <string name="auto_update_ext">Tự động cập nhật tiện ích</string>
+    <string name="auto_update_ext_desc">Mỗi khi mở app: tự cài bản mới từ kho và cài lại tiện ích bị lỗi tải</string>
+    <string name="last_check">Kiểm tra lần cuối: %1$s</string>
+    <string name="installed">Đã cài đặt</string>
+    <string name="no_ext_yet">Chưa có tiện ích nào. Hãy thêm kho CloudStream, sau đó cài tiện ích ở thẻ Kho lưu trữ.</string>
+    <string name="no_repos_yet">Chưa có kho lưu trữ nào.</string>
+    <string name="browse">Duyệt</string>
+    <string name="install">Cài đặt</string>
+    <string name="update">Cập nhật</string>
+    <string name="reinstall">Cài lại</string>
+    <string name="remove">Gỡ bỏ</string>
+    <string name="remove_ext_title">Gỡ bỏ %1$s?</string>
+    <string name="remove_ext_msg">Tiện ích này sẽ bị xóa khỏi ứng dụng.</string>
+
+    <!-- Cài đặt -->
+    <string name="header_profile">Hồ sơ</string>
+    <string name="edit_profile_desc">Tên, màu sắc và ảnh đại diện</string>
+    <string name="switch_profiles">Chuyển hoặc quản lý hồ sơ</string>
+    <string name="header_extensions">Tiện ích</string>
+    <string name="cs_extensions">Tiện ích CloudStream</string>
+    <string name="cs_extensions_desc">Đã cài %1$d · kho lưu trữ, cài đặt, cập nhật</string>
+    <string name="header_general">Cài đặt chung</string>
+    <string name="app_language">Ngôn ngữ ứng dụng</string>
+    <string name="lang_system">Mặc định theo hệ thống</string>
+    <string name="appearance">Giao diện</string>
+    <string name="appearance_desc">Màu nhấn, kích thước áp phích, bố cục trang chủ</string>
+    <string name="player_playback">Trình phát &amp; phát lại</string>
+    <string name="player_playback_desc">Cử chỉ, bỏ qua giới thiệu, tự động phát, chất lượng, phụ đề</string>
+    <string name="header_metadata">Siêu dữ liệu (Metadata)</string>
+    <string name="imdb_metadata">Dữ liệu IMDb</string>
+    <string name="imdb_metadata_desc">Tra cứu phim trên IMDb để lấy điểm đánh giá, tóm tắt, diễn viên và tên tập.</string>
+    <string name="header_skip_data">Dữ liệu bỏ qua giới thiệu</string>
+    <string name="tidb_key">Khóa API TheIntroDB</string>
+    <string name="tidb_key_empty">Không bắt buộc. Vẫn hoạt động khi để trống với giới hạn lượt thấp hơn.</string>
+    <string name="tidb_key_saved">Đã lưu khóa</string>
+    <string name="tidb_desc">Mốc bỏ qua được lấy từ tiện ích trước, sau đó đến TheIntroDB và AniSkip.</string>
+    <string name="header_data">Dữ liệu</string>
+    <string name="clear_history">Xóa lịch sử xem</string>
+    <string name="clear_history_desc">Chỉ áp dụng cho hồ sơ hiện tại</string>
+    <string name="clear_history_title">Xóa lịch sử xem?</string>
+    <string name="clear_history_msg">Mục Tiếp tục xem, Tiếp theo và tiến độ từng tập sẽ bị xóa sạch.</string>
+    <string name="header_about">Thông tin</string>
+
+    <!-- Cài đặt Giao diện -->
+    <string name="accent_colour">Màu chủ đạo</string>
+    <string name="header_startup">Khởi động</string>
+    <string name="startup_anim">Hiệu ứng mở đầu</string>
+    <string name="startup_anim_desc">Phát hoạt ảnh logo FlexNet khi mở ứng dụng</string>
+    <string name="header_theme">Chủ đề</string>
+    <string name="amoled_black">Đen thuần AMOLED</string>
+    <string name="amoled_black_desc">Nền đen tuyệt đối tiết kiệm pin</string>
+    <string name="focus_zoom">Phóng to mục đang chọn</string>
+    <string name="focus_zoom_desc">Thẻ phim phóng to nhẹ khi di chuyển bằng điều khiển TV</string>
+    <string name="header_home_page">Trang chủ</string>
+    <string name="hero_banner">Biểu ngữ nổi bật</string>
+    <string name="hero_banner_desc">Hiển thị phim nổi bật cỡ lớn ở đầu Trang chủ</string>
+    <string name="poster_size">Kích thước áp phích</string>
+    <string name="show_ratings">Hiện điểm đánh giá trên áp phích</string>
+    <string name="show_titles">Hiện tên phim dưới áp phích</string>
+
+    <!-- Cài đặt Trình phát -->
+    <string name="header_episodes">Tập phim</string>
+    <string name="autoplay_next">Tự động phát tập tiếp theo</string>
+    <string name="autoplay_next_desc">Tự chuyển sang tập kế tiếp sau thời gian đếm ngược</string>
+    <string name="autoplay_countdown">Thời gian đếm ngược</string>
+    <string name="next_on_credits">Hiện thẻ \"Tập tiếp theo\" ở cuối phim</string>
+    <string name="next_on_credits_desc">Khi có dữ liệu mốc danh đề (credits)</string>
+    <string name="header_skip">Bỏ qua</string>
+    <string name="header_controls">Điều khiển</string>
+          <string name="seek_step">Bước tua (nút bấm, chạm đúp, remote)</string>
+    <string name="double_tap_seek">Chạm đúp để tua</string>
+    <string name="double_tap_seek_desc">Chạm 2 lần vào bên trái / phải màn hình video</string>
+    <string name="swipe_gestures">Cử chỉ vuốt</string>
+    <string name="swipe_gestures_desc">Cạnh trái: độ sáng · cạnh phải: âm lượng · vuốt ngang: tua</string>
+    <string name="side_sliders">Thanh trượt sáng &amp; âm lượng</string>
+    <string name="side_sliders_desc">Hiển thị thanh trượt hai bên màn hình trình phát</string>
+    <string name="remember_brightness">Ghi nhớ độ sáng</string>
+    <string name="remember_brightness_desc">Giữ nguyên mức sáng trình phát giữa các lần xem</string>
+    <string name="video_size">Tỷ lệ khung hình</string>
+    <string name="header_quality_lang">Chất lượng &amp; ngôn ngữ</string>
+    <string name="max_quality">Chất lượng tối đa</string>
+    <string name="pref_audio_lang">Ngôn ngữ âm thanh ưu tiên</string>
+    <string name="pref_sub_lang">Ngôn ngữ phụ đề ưu tiên</string>
+    <string name="subtitle_size">Cỡ chữ phụ đề</string>
+    <string name="default_label">Mặc định</string>
+
+    <!-- Nút chung -->
+    <string name="save">Lưu</string>
+    <string name="cancel">Hủy</string>
+    <string name="done">Xong</string>
+    <string name="delete">Xóa</string>
+    <string name="add">Thêm</string>
+    <string name="close">Đóng</string>
+</resources>
