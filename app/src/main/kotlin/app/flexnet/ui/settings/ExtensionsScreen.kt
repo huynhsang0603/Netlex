@@ -1,4 +1,6 @@
 package app.flexnet.ui.settings
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
 
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
