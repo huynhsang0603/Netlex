@@ -52,6 +52,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.flexnet.LocalGraph
+import androidx.compose.ui.res.stringResource
+import app.flexnet.R
+
 import app.flexnet.api.Episode
 import app.flexnet.api.MediaDetails
 import app.flexnet.data.itemKey
@@ -81,10 +84,14 @@ fun DetailsScreen(key: String, play: (String, String?) -> Unit, back: () -> Unit
         val d = details
         when {
             d != null -> DetailsContent(d, key, play)
-            error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Message("Couldn't load title", error!!, "Retry") { tick++ } }
+           error != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Message(stringResource(R.string.could_not_load_title), error!!, stringResource(R.string.retry)) { tick++ }
+}
+
             else -> CircularProgressIndicator(Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.primary)
         }
-        IconAction(Icons.AutoMirrored.Filled.ArrowBack, "Back", Modifier.statusBarsPadding().padding(16.dp), onClick = back)
+        IconAction(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), Modifier.statusBarsPadding().padding(16.dp), onClick = back)
+
     }
 }
 
@@ -104,12 +111,13 @@ private fun DetailsContent(d: MediaDetails, key: String, play: (String, String?)
     LaunchedEffect(d) { runCatching { playFocus.requestFocus() } }
 
     val resumeEpisode: Episode? = d.allEpisodes().firstOrNull { it.id == history?.episodeId } ?: d.allEpisodes().firstOrNull()
-    val playLabel = when {
-        history != null && history.upNext && resumeEpisode != null -> "Play S${resumeEpisode.season}E${resumeEpisode.number}"
-        history != null && !history.finished && history.positionMs > 0 ->
-            if (resumeEpisode != null && d.isSeries) "Resume S${resumeEpisode.season}E${resumeEpisode.number}" else "Resume"
-        else -> "Play"
-    }
+  val playLabel = when {
+    history != null && history.upNext && resumeEpisode != null -> stringResource(R.string.play_ep, resumeEpisode.season, resumeEpisode.number)
+    history != null && !history.finished && history.positionMs > 0 ->
+        if (resumeEpisode != null && d.isSeries) stringResource(R.string.resume_ep, resumeEpisode.season, resumeEpisode.number) else stringResource(R.string.resume)
+    else -> stringResource(R.string.play)
+}
+
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 700.dp
@@ -137,7 +145,11 @@ private fun DetailsContent(d: MediaDetails, key: String, play: (String, String?)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             item.year?.let { MetaChip(it.toString()) }
                             d.ageRating?.let { MetaChip(it, outlined = true) }
-                            if (d.isSeries) MetaChip("${seasons.size} Season${if (seasons.size == 1) "" else "s"}")
+                            if (d.isSeries) MetaChip(
+    if (seasons.size == 1) stringResource(R.string.seasons_count_one)
+    else stringResource(R.string.seasons_count_other, seasons.size)
+)
+
                             d.runtimeMinutes?.let { MetaChip("${it / 60}h ${it % 60}m".removePrefix("0h ")) }
                             d.imdbRating?.let { ImdbBadge(it) }
                             item.rating?.let { if (it > 0 && it != d.imdbRating) RatingBadge(it) }
@@ -159,16 +171,19 @@ private fun DetailsContent(d: MediaDetails, key: String, play: (String, String?)
                                 play(key, resumeEpisode?.id)
                             }
                             if (history != null && history.positionMs > 0 && !d.isSeries) {
-                                AppButton("Start over", Icons.Filled.Replay) {
+                               AppButton(stringResource(R.string.start_over), Icons.Filled.Replay) {
+
                                     graph.profiles.saveProgress(item, null, 0, history.durationMs)
                                     play(key, null)
                                 }
                             }
-                            AppButton("My List", if (inList) Icons.Filled.Check else Icons.Filled.Add) { graph.profiles.toggleMyList(item) }
+                           AppButton(stringResource(R.string.my_list), if (inList) Icons.Filled.Check else Icons.Filled.Add) { graph.profiles.toggleMyList(item) }
+
                         }
                         if (d.cast.isNotEmpty()) {
                             Spacer(Modifier.height(14.dp))
-                            Text("Cast: " + d.cast.joinToString(), color = Color(0xFFA8A8B0), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(stringResource(R.string.cast_prefix, d.cast.joinToString()), color = Color(0xFFA8A8B0), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+
                         }
                     }
                 }
@@ -176,12 +191,14 @@ private fun DetailsContent(d: MediaDetails, key: String, play: (String, String?)
             if (seasons.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(28.dp))
-                    Text("Episodes", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.episodes), color = Color.White, style = MaterialTheme.typography.titleLarge)
+
                     Spacer(Modifier.height(10.dp))
                     if (seasons.size > 1) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
                             items(seasons.size) { i ->
-                                SelectChip(seasons[i].title ?: "Season ${seasons[i].number}", i == seasonIndex) { seasonIndex = i }
+                               SelectChip(seasons[i].title ?: stringResource(R.string.season_num, seasons[i].number), i == seasonIndex) { seasonIndex = i }
+
                             }
                         }
                         Spacer(Modifier.height(8.dp))
