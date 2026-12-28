@@ -1,5 +1,9 @@
 package app.flexnet.ui.components
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -291,19 +295,54 @@ fun PosterRow(
     title: String,
     items: List<MediaItem>,
     horizontal: Boolean = false,
+    hasMore: Boolean = false,
+    onLoadMore: (() -> Unit)? = null,
     onViewAll: (() -> Unit)? = null,
     onClick: (MediaItem) -> Unit,
 ) {
     val landscape = rememberLandscape(items, horizontal)
+    val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+    val shouldLoadMore by remember(items.size, hasMore) {
+        androidx.compose.runtime.derivedStateOf {
+            if (!hasMore || items.isEmpty()) false
+            else {
+                val lastVisible = rowState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                lastVisible >= items.size - 3
+            }
+        }
+    }
+    LaunchedEffect(shouldLoadMore, items.size) {
+        if (shouldLoadMore) onLoadMore?.invoke()
+    }
+
     Column(Modifier.padding(vertical = 10.dp)) {
-        SectionTitle(title, action = if (onViewAll != null) "View all" else null, onAction = onViewAll)
+        SectionTitle(
+            title,
+            action = if (onViewAll != null) androidx.compose.ui.res.stringResource(app.flexnet.R.string.view_all) else null,
+            onAction = onViewAll,
+        )
         Spacer(Modifier.height(10.dp))
         val phone = app.flexnet.ui.theme.formFactor() == app.flexnet.ui.theme.FormFactor.PHONE
         LazyRow(
+            state = rowState,
             contentPadding = PaddingValues(horizontal = app.flexnet.ui.theme.pageMargin(), vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(if (phone) 10.dp else 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            items(items, key = { it.providerId + it.id }) { item -> PosterCard(item, landscape = landscape) { onClick(item) } }
+            items(items, key = { it.providerId + it.id }) { item ->
+                PosterCard(item, landscape = landscape) { onClick(item) }
+            }
+            if (hasMore) {
+                item(key = "loading_more") {
+                    Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        androidx.compose.material3.CircularProgressIndicator(
+                            modifier = Modifier.size(28.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 2.5.dp,
+                        )
+                    }
+                }
+            }
         }
     }
 }
