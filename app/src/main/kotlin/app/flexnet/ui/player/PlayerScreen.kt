@@ -840,8 +840,8 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
 
                         }
                     
-                
-            
+                 }
+            }
         
 
         // Skip intro button (visible with or without controls).
