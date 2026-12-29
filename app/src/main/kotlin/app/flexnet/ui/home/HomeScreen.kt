@@ -295,6 +295,7 @@ private fun WideRow(
         }
     }
 }
+}
 
 @Composable
 fun Message(title: String, text: String, action: String?, onAction: () -> Unit) {
