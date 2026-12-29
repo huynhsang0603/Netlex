@@ -29,7 +29,7 @@ jobs:
             keytool -genkeypair -v -keystore app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
             git config user.name "github-actions"
             git config user.email "github-actions@github.com"
-            git add app/debug.keystore
+            git add -f app/debug.keystore
             git commit -m "Add fixed debug.keystore"
             git push
           fi
@@ -44,6 +44,7 @@ jobs:
             grep -E "e: file://|FAILURE:|What went wrong:|Execution failed|Caused by:" -A 5 build.log | tail -n 40
             exit 1
           }
+
 
       - name: Tải về file APK
         uses: actions/upload-artifact@v4
