@@ -180,17 +180,19 @@ fun PlayerScreen(key: String, initialEpisodeId: String?, back: () -> Unit) {
     var loadingStreams by remember { mutableStateOf(true) }
 
     // ---------- player state ----------
-    val player = remember {
+       val player = remember {
         ExoPlayer.Builder(context).build().apply {
+            val prefSub = settings.subtitleLanguage.ifEmpty { "vi" }
             trackSelectionParameters = trackSelectionParameters.buildUpon()
                 .setPreferredAudioLanguage(settings.audioLanguage.ifEmpty { null })
-                .setPreferredTextLanguage(settings.subtitleLanguage.ifEmpty { null })
-                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, settings.subtitleLanguage.isEmpty())
+                .setPreferredTextLanguage(prefSub)
+                .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, false)
                 .apply { if (settings.maxQuality > 0) setMaxVideoSize(Int.MAX_VALUE, settings.maxQuality) }
                 .build()
             setPlaybackSpeed(settings.playbackSpeed)
         }
     }
+
     var isPlaying by remember { mutableStateOf(false) }
     var buffering by remember { mutableStateOf(true) }
     var position by remember { mutableLongStateOf(0L) }
@@ -528,6 +530,22 @@ retryCount = 0
         if (settings.rememberBrightness && settings.savedBrightness >= 0f) applyBrightness(settings.savedBrightness)
     }
 
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, player) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_PAUSE ||
+                event == androidx.lifecycle.Lifecycle.Event.ON_STOP
+            ) {
+                saveProgress()
+                player.pause()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+
+    
     // ---------- skip intro / credits ----------
     val activeSkip = segments.firstOrNull { s ->
         s.type != SegmentType.CREDITS && position >= s.startMs && position < s.endMs - 1000 &&
