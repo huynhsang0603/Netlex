@@ -81,3 +81,14 @@ fun Wordmark(modifier: Modifier = Modifier, height: androidx.compose.ui.unit.Dp 
         modifier = modifier.height(height).aspectRatio(3f),
     )
 }
+
+@Composable
+fun formFactor(): FormFactor {
+    val cfg = LocalConfiguration.current
+    val ctx = LocalContext.current
+    val isTvMode = (ctx.getSystemService(Context.UI_MODE_SERVICE) as UiModeManager)
+        .currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+    return if (isTvMode || cfg.screenWidthDp >= 600) FormFactor.WIDE else FormFactor.PHONE
+}
+
+
