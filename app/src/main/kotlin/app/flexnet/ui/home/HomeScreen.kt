@@ -296,7 +296,7 @@ private fun WideRow(
         }
     }
 }
-}
+
 
 @Composable
 fun Message(title: String, text: String, action: String?, onAction: () -> Unit) {
@@ -309,4 +309,4 @@ fun Message(title: String, text: String, action: String?, onAction: () -> Unit) 
             AppButton(action, Icons.Filled.Refresh, onClick = onAction)
         }
     }
-
+}
