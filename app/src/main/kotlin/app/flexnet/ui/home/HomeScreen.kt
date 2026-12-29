@@ -249,6 +249,7 @@ Message(stringResource(R.string.no_ext_enabled), stringResource(R.string.no_ext_
             }
          }
      }
+     }
 
 
 /** Phone / portrait tablet top bar: logo and extension picker. */
