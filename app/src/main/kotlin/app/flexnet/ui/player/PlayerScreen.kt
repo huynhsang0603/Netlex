@@ -860,7 +860,7 @@ PlayerTextButton(resizeLabel, Icons.Filled.AspectRatio) {
                     
                  }
             }
-        
+          }
 
         // Skip intro button (visible with or without controls).
         if (showSkipButton && !showNext) {
@@ -997,7 +997,7 @@ Menu.SPEED -> ChoiceDialog(stringResource(R.string.playback_speed), listOf(0.5f,
         )
     }
 }
-}
+
 @Composable
 private fun PlayPauseButton(playing: Boolean, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
