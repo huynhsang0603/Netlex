@@ -53,9 +53,8 @@ class AppGraph(context: Context) {
         .readTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)
         .build()
-     init {
+      init {
         com.lagradost.cloudstream3.app.baseClient = http
-        com.lagradost.cloudstream3.app.defaultDns = listOf(cfDns)
         Log.d("FlexNetDoH", "DA GAN TRUC TIEP DoH 1.1.1.1 VAO CLOUDSTREAM!")
     }
 
