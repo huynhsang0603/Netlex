@@ -15,7 +15,8 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 // Thêm các dòng import này dưới dòng import okhttp3.OkHttpClient:
-
+import android.util.Log
+import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.dnsoverhttps.DnsOverHttps
 import java.net.InetAddress
@@ -33,10 +34,10 @@ class FlexNetApp : Application() {
 }
 
 class AppGraph(context: Context) {
-    val http: OkHttpClient = run {
+    private val cfDns: Dns = run {
         val raw = OkHttpClient.Builder().build()
         val dohUrl = ("https://cloudflare-dns.com" + "/dns-query").toHttpUrl()
-        val cf = DnsOverHttps.Builder()
+        DnsOverHttps.Builder()
             .client(raw)
             .url(dohUrl)
             .bootstrapDnsHosts(
@@ -44,47 +45,39 @@ class AppGraph(context: Context) {
                 InetAddress.getByName("1.0.0.1")
             )
             .build()
-        raw.newBuilder()
-            .dns(cf)
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .build()
     }
 
-            init {
+    val http: OkHttpClient = OkHttpClient.Builder()
+        .dns(cfDns)
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .followRedirects(true)
+        .build()
+
+    init {
         runCatching {
-            val classes = listOf(
-                "com.lagradost.cloudstream3.MainAPIKt",
-                "com.lagradost.cloudstream3.AcraApplication",
-                "com.lagradost.cloudstream3.CloudStreamApp"
-            )
-            for (className in classes) {
-                val clazz = runCatching { Class.forName(className) }.getOrNull() ?: continue
-                // Tìm tất cả biến hoặc hàm trả về đối tượng NiceHttp Requests
-                clazz.declaredFields.forEach { field ->
-                    field.isAccessible = true
-                    val obj = runCatching { field.get(null) }.getOrNull()
-                    if (obj != null && obj.javaClass.name.contains("Requests")) {
-                        obj.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(obj, http)
-                    }
-                }
-                clazz.declaredMethods.forEach { method ->
-                    if (method.parameterCount == 0 && method.returnType.name.contains("Requests")) {
-                        method.isAccessible = true
-                        val obj = runCatching { method.invoke(null) }.getOrNull()
-                        if (obj != null) {
-                            obj.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(obj, http)
-                        }
-                    }
-                }
+            val mainApiKt = Class.forName("com.lagradost.cloudstream3.MainAPIKt")
+            val csApp = mainApiKt.getMethod("getApp").invoke(null)
+            
+            // 1. Gán baseClient
+            csApp.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(csApp, http)
+            
+            // 2. Gán trực tiếp defaultDns (kiểu okhttp3.Dns) của NiceHttp Requests
+            val dnsField = csApp.javaClass.declaredFields.firstOrNull { it.type == Dns::class.java }
+            if (dnsField != null) {
+                dnsField.isAccessible = true
+                dnsField.set(csApp, cfDns)
+                Log.d("FlexNetDoH", "DA GAN THANH CONG cfDns VAO field: ${dnsField.name}")
+            } else {
+                Log.e("FlexNetDoH", "KHONG TIM THAY field Dns trong ${csApp.javaClass.name}")
             }
-        }.onFailure { it.printStackTrace() }
+        }.onFailure {
+            Log.e("FlexNetDoH", "Loi Reflection DoH", it)
+        }
     }
-
-
 
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+
 
 
     /** Optional TheIntroDB API key (higher rate limits). Shared by all profiles. */
