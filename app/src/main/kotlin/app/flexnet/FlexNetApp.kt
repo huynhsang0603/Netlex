@@ -53,49 +53,12 @@ class AppGraph(context: Context) {
         .readTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)
         .build()
-    init {
-        runCatching {
-            val candidateClasses = listOf(
-                "com.lagradost.cloudstream3.AcraApplication",
-                "com.lagradost.cloudstream3.CloudStreamApp",
-                "com.lagradost.cloudstream3.MainAPIKt",
-                "com.lagradost.cloudstream3.APIHolder",
-                "com.lagradost.cloudstream3.utils.NetworkHelperKt"
-            )
-            var foundCount = 0
-            for (clsName in candidateClasses) {
-                val cls = runCatching { Class.forName(clsName) }.getOrNull() ?: continue
-                // Quét cả static fields và Companion fields
-                val targets = mutableListOf<Any?>(null)
-                runCatching {
-                    val comp = cls.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
-                    if (comp != null) targets.add(comp)
-                }
-                for (target in targets) {
-                    val targetCls = target?.javaClass ?: cls
-                    targetCls.declaredFields.forEach { f ->
-                        f.isAccessible = true
-                        val value = runCatching { f.get(target) }.getOrNull()
-                        if (value != null && value.javaClass.name == "com.lagradost.nicehttp.Requests") {
-                            value.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(value, http)
-                            value.javaClass.declaredFields.forEach { df ->
-                                df.isAccessible = true
-                                if (df.type == Dns::class.java) df.set(value, cfDns)
-                                else if (List::class.java.isAssignableFrom(df.type) && df.name.contains("dns", true)) {
-                                    df.set(value, listOf(cfDns))
-                                }
-                            }
-                            foundCount++
-                            Log.d("FlexNetDoH", "THANH CONG: Da gan DoH vao ${targetCls.simpleName}.${f.name}")
-                        }
-                    }
-                }
-            }
-            if (foundCount == 0) Log.e("FlexNetDoH", "Chua tim thay Requests trong danh sach lop")
-        }.onFailure {
-            Log.e("FlexNetDoH", "Loi Reflection DoH", it)
-        }
+     init {
+        com.lagradost.cloudstream3.app.baseClient = http
+        com.lagradost.cloudstream3.app.defaultDns = listOf(cfDns)
+        Log.d("FlexNetDoH", "DA GAN TRUC TIEP DoH 1.1.1.1 VAO CLOUDSTREAM!")
     }
+
 
 
 
