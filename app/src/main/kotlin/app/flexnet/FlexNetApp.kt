@@ -15,7 +15,7 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 // Thêm các dòng import này dưới dòng import okhttp3.OkHttpClient:
-import com.lagradost.cloudstream3.app
+
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.dnsoverhttps.DnsOverHttps
 import java.net.InetAddress
@@ -52,9 +52,14 @@ class AppGraph(context: Context) {
             .build()
     }
 
-    init {
-        app.baseClient = http
+        init {
+        runCatching {
+            val mainApiKt = Class.forName("com.lagradost.cloudstream3.MainAPIKt")
+            val csApp = mainApiKt.getMethod("getApp").invoke(null)
+            csApp.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(csApp, http)
+        }.onFailure { it.printStackTrace() }
     }
+
 
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
 
