@@ -52,13 +52,36 @@ class AppGraph(context: Context) {
             .build()
     }
 
-        init {
+            init {
         runCatching {
-            val mainApiKt = Class.forName("com.lagradost.cloudstream3.MainAPIKt")
-            val csApp = mainApiKt.getMethod("getApp").invoke(null)
-            csApp.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(csApp, http)
+            val classes = listOf(
+                "com.lagradost.cloudstream3.MainAPIKt",
+                "com.lagradost.cloudstream3.AcraApplication",
+                "com.lagradost.cloudstream3.CloudStreamApp"
+            )
+            for (className in classes) {
+                val clazz = runCatching { Class.forName(className) }.getOrNull() ?: continue
+                // Tìm tất cả biến hoặc hàm trả về đối tượng NiceHttp Requests
+                clazz.declaredFields.forEach { field ->
+                    field.isAccessible = true
+                    val obj = runCatching { field.get(null) }.getOrNull()
+                    if (obj != null && obj.javaClass.name.contains("Requests")) {
+                        obj.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(obj, http)
+                    }
+                }
+                clazz.declaredMethods.forEach { method ->
+                    if (method.parameterCount == 0 && method.returnType.name.contains("Requests")) {
+                        method.isAccessible = true
+                        val obj = runCatching { method.invoke(null) }.getOrNull()
+                        if (obj != null) {
+                            obj.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(obj, http)
+                        }
+                    }
+                }
+            }
         }.onFailure { it.printStackTrace() }
     }
+
 
 
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
