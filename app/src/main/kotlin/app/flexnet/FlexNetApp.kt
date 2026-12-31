@@ -53,32 +53,50 @@ class AppGraph(context: Context) {
         .readTimeout(30, TimeUnit.SECONDS)
         .followRedirects(true)
         .build()
-
-      init {
+    init {
         runCatching {
-            val mainApiKt = Class.forName("com.lagradost.cloudstream3.MainAPIKt")
-            val appField = mainApiKt.getDeclaredField("app").apply { isAccessible = true }
-            val csApp = appField.get(null)
-
-            // 1. Gán baseClient = http (đã có DoH 1.1.1.1)
-            csApp.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(csApp, http)
-
-            // 2. Gán trực tiếp defaultDns của NiceHttp (xử lý cả kiểu Dns đơn lẻ và List<Dns>)
-            csApp.javaClass.declaredFields.forEach { f ->
-                f.isAccessible = true
-                if (f.type == Dns::class.java) {
-                    f.set(csApp, cfDns)
-                    Log.d("FlexNetDoH", "DA GAN cfDns VAO field: ${f.name}")
-                } else if (List::class.java.isAssignableFrom(f.type) && f.name.contains("dns", true)) {
-                    f.set(csApp, listOf(cfDns))
-                    Log.d("FlexNetDoH", "DA GAN List(cfDns) VAO field: ${f.name}")
+            val candidateClasses = listOf(
+                "com.lagradost.cloudstream3.AcraApplication",
+                "com.lagradost.cloudstream3.CloudStreamApp",
+                "com.lagradost.cloudstream3.MainAPIKt",
+                "com.lagradost.cloudstream3.APIHolder",
+                "com.lagradost.cloudstream3.utils.NetworkHelperKt"
+            )
+            var foundCount = 0
+            for (clsName in candidateClasses) {
+                val cls = runCatching { Class.forName(clsName) }.getOrNull() ?: continue
+                // Quét cả static fields và Companion fields
+                val targets = mutableListOf<Any?>(null)
+                runCatching {
+                    val comp = cls.getDeclaredField("Companion").apply { isAccessible = true }.get(null)
+                    if (comp != null) targets.add(comp)
+                }
+                for (target in targets) {
+                    val targetCls = target?.javaClass ?: cls
+                    targetCls.declaredFields.forEach { f ->
+                        f.isAccessible = true
+                        val value = runCatching { f.get(target) }.getOrNull()
+                        if (value != null && value.javaClass.name == "com.lagradost.nicehttp.Requests") {
+                            value.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(value, http)
+                            value.javaClass.declaredFields.forEach { df ->
+                                df.isAccessible = true
+                                if (df.type == Dns::class.java) df.set(value, cfDns)
+                                else if (List::class.java.isAssignableFrom(df.type) && df.name.contains("dns", true)) {
+                                    df.set(value, listOf(cfDns))
+                                }
+                            }
+                            foundCount++
+                            Log.d("FlexNetDoH", "THANH CONG: Da gan DoH vao ${targetCls.simpleName}.${f.name}")
+                        }
+                    }
                 }
             }
-            Log.d("FlexNetDoH", "HOAN TAT CAU HINH DoH CHO CLOUDSTREAM!")
+            if (foundCount == 0) Log.e("FlexNetDoH", "Chua tim thay Requests trong danh sach lop")
         }.onFailure {
             Log.e("FlexNetDoH", "Loi Reflection DoH", it)
         }
     }
+
 
 
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
