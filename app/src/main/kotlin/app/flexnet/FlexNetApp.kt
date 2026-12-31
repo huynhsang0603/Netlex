@@ -54,27 +54,32 @@ class AppGraph(context: Context) {
         .followRedirects(true)
         .build()
 
-    init {
+      init {
         runCatching {
             val mainApiKt = Class.forName("com.lagradost.cloudstream3.MainAPIKt")
-            val csApp = mainApiKt.getMethod("getApp").invoke(null)
-            
-            // 1. Gán baseClient
+            val appField = mainApiKt.getDeclaredField("app").apply { isAccessible = true }
+            val csApp = appField.get(null)
+
+            // 1. Gán baseClient = http (đã có DoH 1.1.1.1)
             csApp.javaClass.getMethod("setBaseClient", OkHttpClient::class.java).invoke(csApp, http)
-            
-            // 2. Gán trực tiếp defaultDns (kiểu okhttp3.Dns) của NiceHttp Requests
-            val dnsField = csApp.javaClass.declaredFields.firstOrNull { it.type == Dns::class.java }
-            if (dnsField != null) {
-                dnsField.isAccessible = true
-                dnsField.set(csApp, cfDns)
-                Log.d("FlexNetDoH", "DA GAN THANH CONG cfDns VAO field: ${dnsField.name}")
-            } else {
-                Log.e("FlexNetDoH", "KHONG TIM THAY field Dns trong ${csApp.javaClass.name}")
+
+            // 2. Gán trực tiếp defaultDns của NiceHttp (xử lý cả kiểu Dns đơn lẻ và List<Dns>)
+            csApp.javaClass.declaredFields.forEach { f ->
+                f.isAccessible = true
+                if (f.type == Dns::class.java) {
+                    f.set(csApp, cfDns)
+                    Log.d("FlexNetDoH", "DA GAN cfDns VAO field: ${f.name}")
+                } else if (List::class.java.isAssignableFrom(f.type) && f.name.contains("dns", true)) {
+                    f.set(csApp, listOf(cfDns))
+                    Log.d("FlexNetDoH", "DA GAN List(cfDns) VAO field: ${f.name}")
+                }
             }
+            Log.d("FlexNetDoH", "HOAN TAT CAU HINH DoH CHO CLOUDSTREAM!")
         }.onFailure {
             Log.e("FlexNetDoH", "Loi Reflection DoH", it)
         }
     }
+
 
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
 
