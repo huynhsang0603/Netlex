@@ -16,8 +16,8 @@ android {
         applicationId = "app.flexnet.tv"
         minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
     }
 
     // Every APK (debug and release) is signed with the same FlexNet key, so builds install over each
@@ -85,7 +85,9 @@ val cloudstreamVersion = "v4.9.1"
 dependencies {
 
     // CloudStream extension support: .cs3 plugins link against these classes at runtime.
-    implementation("com.github.recloudstream.cloudstream:library-android:$cloudstreamVersion")
+
+implementation("com.github.recloudstream.cloudstream:library-android:$cloudstreamVersion")
+implementation("com.github.Blatzar:NiceHttp:0.4.11")
 
     val composeBom = platform("androidx.compose:compose-bom:2025.05.00")
     implementation(composeBom)
