@@ -14,6 +14,11 @@ import kotlinx.coroutines.flow.first
 import okhttp3.OkHttpClient
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+// Thêm các dòng import này dưới dòng import okhttp3.OkHttpClient:
+import com.lagradost.cloudstream3.app
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.dnsoverhttps.DnsOverHttps
+import java.net.InetAddress
 
 class FlexNetApp : Application() {
     lateinit var graph: AppGraph
@@ -28,13 +33,31 @@ class FlexNetApp : Application() {
 }
 
 class AppGraph(context: Context) {
-    val http: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .followRedirects(true)
-        .build()
+    val http: OkHttpClient = run {
+        val raw = OkHttpClient.Builder().build()
+        val dohUrl = ("https://cloudflare-dns.com" + "/dns-query").toHttpUrl()
+        val cf = DnsOverHttps.Builder()
+            .client(raw)
+            .url(dohUrl)
+            .bootstrapDnsHosts(
+                InetAddress.getByName("1.1.1.1"),
+                InetAddress.getByName("1.0.0.1")
+            )
+            .build()
+        raw.newBuilder()
+            .dns(cf)
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .followRedirects(true)
+            .build()
+    }
+
+    init {
+        app.baseClient = http
+    }
 
     private val prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+
 
     /** Optional TheIntroDB API key (higher rate limits). Shared by all profiles. */
     val theIntroDbKey = MutableStateFlow(prefs.getString("tidb_key", "").orEmpty())
